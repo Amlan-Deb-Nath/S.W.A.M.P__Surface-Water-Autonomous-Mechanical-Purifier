@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S.W.A.M.P &mdash; Premium Control Hub</title>
+<meta name="description" content="S.W.A.M.P Bot Control Hub &mdash; real-time camera, sensor telemetry, GPS navigation, and AI detection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-deep:#07090f;--bg-gradient:radial-gradient(circle at 15% 50%,rgba(0,242,254,.08),transparent 25%),radial-gradient(circle at 85% 30%,rgba(79,172,254,.1),transparent 25%);--surface-glass:rgba(18,23,33,.6);--surface-glass-hover:rgba(26,33,48,.75);--surface-solid:#121721;--border-light:rgba(255,255,255,.08);--border-glow:rgba(0,242,254,.3);--accent-cyan:#00f2fe;--accent-blue:#4facfe;--accent-green:#00e676;--accent-red:#ff3366;--accent-amber:#ffb300;--text-main:#f0f4f8;--text-muted:#94a3b8;--text-dim:#64748b;--radius-lg:16px;--radius-md:10px;--radius-sm:6px;--transition-fast:.2s cubic-bezier(.4,0,.2,1);--transition-smooth:.35s cubic-bezier(.25,1,.5,1);--font-sans:'Inter',system-ui,-apple-system,sans-serif;--font-mono:'JetBrains Mono',monospace;--sidebar-width:360px;--header-height:72px;}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;overflow:hidden;font-family:var(--font-sans);background-color:var(--bg-deep);background-image:var(--bg-gradient);background-attachment:fixed;color:var(--text-main);font-size:13px;-webkit-font-smoothing:antialiased;}::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:10px;}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.25);}.app{display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;z-index:1;}.main-container{display:flex;flex:1;overflow:hidden;width:100%;}.ambient-glow{position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(0,242,254,.15) 0,transparent 70%);top:-100px;left:-100px;border-radius:50%;pointer-events:none;z-index:0;animation:float 10s ease-in-out infinite alternate;}@keyframes float{0{transform:translate(0,0) scale(1);}100%{transform:translate(30px,30px) scale(1.1);}}.header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(11,15,25,.7);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border-light);z-index:100;height:var(--header-height);flex-shrink:0;}.logo-section{display:flex;align-items:center;gap:14px;}.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 20px rgba(0,242,254,.4);color:#fff;}.logo-text{font-size:18px;font-weight:700;letter-spacing:.5px;background:linear-gradient(to right,#fff,var(--accent-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}.logo-sub{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:500;}.status-pills{display:flex;align-items:center;gap:16px;}.pill{display:flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(255,255,255,.03);border:1px solid var(--border-light);border-radius:30px;font-size:11px;font-weight:600;color:var(--text-muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}.dot{width:8px;height:8px;border-radius:50%;background:var(--text-dim);transition:all var(--transition-smooth);}.dot.alive{background:var(--accent-green);box-shadow:0 0 10px var(--accent-green);animation:pulse-green 2s infinite;}.dot.warn{background:var(--accent-amber);box-shadow:0 0 10px var(--accent-amber);}.dot.err{background:var(--accent-red);box-shadow:0 0 10px var(--accent-red);}@keyframes pulse-green{0,100%{opacity:1;transform:scale(1);}50%{opacity:.7;transform:scale(1.2);box-shadow:0 0 15px var(--accent-green);}}.mode-badge{padding:6px 16px;border-radius:30px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;transition:all var(--transition-smooth);border:1px solid transparent;}.mode-badge.idle{background:rgba(100,116,139,.15);color:var(--text-dim);border-color:rgba(100,116,139,.3);}.mode-badge.manual{background:rgba(255,179,0,.12);color:var(--accent-amber);border-color:rgba(255,179,0,.4);box-shadow:0 0 15px rgba(255,179,0,.15);}.mode-badge.auto{background:rgba(0,242,254,.12);color:var(--accent-cyan);border-color:rgba(0,242,254,.4);box-shadow:0 0 15px rgba(0,242,254,.15);}.mode-badge.ai{background:rgba(0,230,118,.12);color:var(--accent-green);border-color:rgba(0,230,118,.4);box-shadow:0 0 15px rgba(0,230,118,.15);}.header-right{display:flex;align-items:center;gap:12px;}.icon-btn{width:38px;height:38px;background:rgba(255,255,255,.03);border:1px solid var(--border-light);color:var(--text-main);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all var(--transition-fast);}.icon-btn:hover{background:rgba(255,255,255,.08);border-color:var(--border-glow);color:var(--accent-cyan);transform:translateY(-1px);}.sidebar{background:rgba(18,23,33,.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid var(--border-light);display:flex;flex-direction:column;overflow:hidden;transition:margin-left .4s cubic-bezier(.16,1,.3,1);z-index:50;box-shadow:5px 0 30px rgba(0,0,0,.2);width:var(--sidebar-width);flex-shrink:0;}.sidebar.collapsed{margin-left:calc(-1 * var(--sidebar-width));}.tab-nav{display:flex;border-bottom:1px solid var(--border-light);background:rgba(0,0,0,.2);}.tab-btn{flex:1;padding:14px 4px;background:none;border:none;color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;position:relative;transition:all var(--transition-fast);display:flex;flex-direction:column;align-items:center;gap:6px;}.tab-btn .ti{font-size:18px;filter:grayscale(1);opacity:.6;transition:all var(--transition-fast);}.tab-btn:hover{color:var(--text-main);background:rgba(255,255,255,.02);}.tab-btn.active{color:var(--accent-cyan);}.tab-btn.active .ti{filter:grayscale(0);opacity:1;}.tab-btn.active::after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:2px;background:var(--accent-cyan);border-radius:2px 2px 0 0;box-shadow:0 -2px 10px var(--accent-cyan);}.tab-panels{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;display:flex;flex-direction:column;gap:16px;}.tab-panel{display:none;flex-direction:column;gap:16px;animation:fadeIn .3s ease;}.tab-panel.active{display:flex;}@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}.card{background:var(--surface-glass);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.2);transition:border-color var(--transition-fast),transform var(--transition-fast);}.card:hover{border-color:rgba(255,255,255,.15);box-shadow:0 8px 32px rgba(0,242,254,.05);}.card-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border-light);background:rgba(255,255,255,.02);}.card-icon{font-size:16px;}.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-main);flex:1;}.card-body{padding:16px;display:flex;flex-direction:column;gap:12px;}.control-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;}.control-row+.control-row{border-top:1px solid rgba(255,255,255,.04);padding-top:12px;margin-top:4px;}.control-label{font-size:12px;color:var(--text-muted);font-weight:500;}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:var(--radius-sm);border:1px solid var(--border-light);background:rgba(255,255,255,.05);color:var(--text-main);font-size:12px;font-weight:600;cursor:pointer;transition:all var(--transition-fast);white-space:nowrap;font-family:var(--font-sans);letter-spacing:.5px;}.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);transform:translateY(-1px);}.btn:active{transform:scale(.97);}.btn:disabled{opacity:.4;pointer-events:none;filter:grayscale(1);}.btn-group{display:flex;gap:10px;width:100%;}.btn-group .btn{flex:1;}.btn-primary{background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));border:none;color:#000;box-shadow:0 4px 15px rgba(0,242,254,.3);font-weight:700;}.btn-primary:hover{box-shadow:0 6px 20px rgba(0,242,254,.5);filter:brightness(1.1);border:none;}.btn-success{background:rgba(0,230,118,.15);border-color:rgba(0,230,118,.3);color:var(--accent-green);}.btn-success:hover{background:rgba(0,230,118,.25);border-color:var(--accent-green);box-shadow:0 0 15px rgba(0,230,118,.2);}.btn-danger{background:rgba(255,51,102,.15);border-color:rgba(255,51,102,.3);color:var(--accent-red);}.btn-danger:hover{background:rgba(255,51,102,.25);border-color:var(--accent-red);box-shadow:0 0 15px rgba(255,51,102,.2);}.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}.toggle input{display:none;}.toggle-track{position:absolute;inset:0;background:rgba(0,0,0,.5);border:1px solid var(--border-light);border-radius:24px;cursor:pointer;transition:all var(--transition-smooth);box-shadow:inset 0 2px 4px rgba(0,0,0,.5);}.toggle-thumb{position:absolute;width:18px;height:18px;top:2px;left:3px;background:var(--text-muted);border-radius:50%;transition:all var(--transition-smooth) cubic-bezier(.68,-.55,.265,1.55);pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.2);}.toggle input:checked~.toggle-track{background:rgba(0,242,254,.2);border-color:var(--accent-cyan);}.toggle input:checked~.toggle-thumb{background:var(--accent-cyan);left:21px;box-shadow:0 0 10px var(--accent-cyan);}select,input[type=number]{background:rgba(0,0,0,.3);color:var(--text-main);border:1px solid var(--border-light);padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--font-sans);outline:none;cursor:pointer;transition:all var(--transition-fast);}select:focus,input[type=number]:focus{border-color:var(--accent-cyan);box-shadow:0 0 0 2px rgba(0,242,254,.15);}select option{background:var(--surface-solid);}input[type=number]{font-family:var(--font-mono);width:80px;text-align:center;}input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:rgba(0,0,0,.3);border-radius:6px;border:1px solid var(--border-light);cursor:pointer;outline:none;margin:8px 0;}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--accent-cyan);border-radius:50%;box-shadow:0 0 10px rgba(0,242,254,.6);transition:transform .1s;}input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;}.dbtn{aspect-ratio:3/2;background:rgba(0,0,0,.3);border:1px solid var(--border-light);color:var(--text-muted);border-radius:var(--radius-sm);font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .15s;user-select:none;font-family:var(--font-sans);letter-spacing:1px;}.dbtn:hover{background:rgba(255,255,255,.05);color:var(--text-main);border-color:rgba(255,255,255,.2);}.dbtn:active{transform:scale(.92);}.dbtn.act{background:rgba(0,242,254,.15);border-color:var(--accent-cyan);color:var(--accent-cyan);box-shadow:0 0 15px rgba(0,242,254,.2);text-shadow:0 0 5px var(--accent-cyan);}.dbtn.stop-btn{background:rgba(255,51,102,.1) !important;border-color:rgba(255,51,102,.3) !important;color:var(--accent-red) !important;}.dbtn.stop-btn:hover{background:rgba(255,51,102,.2) !important;box-shadow:0 0 15px rgba(255,51,102,.3);}.dbtn.stop-btn:active{transform:scale(.92);}.dicon{font-size:18px;line-height:1;margin-bottom:-2px;}.speed-val{font-family:var(--font-mono);font-size:24px;font-weight:700;color:var(--accent-cyan);text-shadow:0 0 10px rgba(0,242,254,.4);display:flex;align-items:baseline;gap:4px;}.speed-unit{font-size:11px;color:var(--text-muted);font-family:var(--font-sans);font-weight:500;}.status-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(0,0,0,.3);border-radius:var(--radius-sm);border:1px solid var(--border-light);margin-bottom:12px;}.status-text{font-size:12px;font-weight:600;color:var(--text-muted);flex:1;transition:color var(--transition-smooth);}.status-text.run{color:var(--accent-green);text-shadow:0 0 8px rgba(0,230,118,.4);}.hint-text{font-size:11px;color:var(--text-muted);line-height:1.6;text-align:center;margin-top:12px;opacity:.8;}.gps-input-group{display:flex;gap:6px;flex:1;}.gps-input-group input{width:100%;min-width:0;padding:6px;font-size:11px;}.corner-lbl{width:32px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--text-muted);font-family:var(--font-mono);display:flex;align-items:center;transition:all var(--transition-fast);}.corner-lbl.set{color:var(--accent-green);text-shadow:0 0 5px rgba(0,230,118,.5);}.main-content{display:flex;flex-direction:column;gap:20px;padding:24px;overflow-y:auto;overflow-x:hidden;position:relative;z-index:2;flex:1;}.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex-shrink:0;width:90%;margin:0 auto;}.metric-card{background:var(--surface-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:16px 20px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.2);transition:all var(--transition-fast);}.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--mc-color,var(--accent-cyan));box-shadow:0 0 15px var(--mc-color,var(--accent-cyan));opacity:.8;}.metric-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.3);border-color:rgba(255,255,255,.15);}.metric-header{display:flex;align-items:center;gap:8px;color:var(--text-muted);}.metric-icon{font-size:16px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}.metric-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}.metric-value{font-size:26px;font-weight:700;font-family:var(--font-mono);color:var(--mc-color,var(--text-main));line-height:1.1;margin-top:4px;text-shadow:0 0 15px calc(var(--mc-color)+'40');transition:all var(--transition-fast);}.metric-unit{font-size:11px;color:var(--text-dim);font-family:var(--font-sans);margin-left:2px;}.viewport-container{position:relative;background:#000;border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;flex:1;min-height:250px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 0 100px rgba(0,242,254,.05);}.viewport-img{width:100%;height:100%;object-fit:contain;object-position:left center;display:none;z-index:2;position:relative;}.viewport-img.active{display:block;}.viewport-offline{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--text-dim);z-index:1;}.viewport-offline .icon{font-size:54px;opacity:.3;filter:drop-shadow(0 0 10px rgba(0,0,0,.5));}.viewport-offline .title{font-size:16px;font-weight:600;letter-spacing:.5px;}.viewport-offline .sub{font-size:12px;}.viewport-overlay-controls{position:absolute;top:16px;right:16px;z-index:10;display:flex;gap:10px;}.vp-btn{width:36px;height:36px;border-radius:var(--radius-sm);background:rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all var(--transition-fast);box-shadow:0 4px 10px rgba(0,0,0,.3);}.vp-btn:hover{background:rgba(0,242,254,.3);border-color:var(--accent-cyan);color:var(--accent-cyan);}.vp-btn.danger:hover{background:rgba(255,51,102,.3);border-color:var(--accent-red);color:var(--accent-red);}.live-badge{position:absolute;top:16px;left:16px;z-index:10;padding:6px 12px;border-radius:var(--radius-sm);font-size:11px;font-weight:800;letter-spacing:1.5px;background:rgba(255,51,102,.8);backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 0 15px rgba(255,51,102,.5);border:1px solid rgba(255,255,255,.2);}.live-badge .blob{width:8px;height:8px;background:#fff;border-radius:50%;animation:pulse-blob 1.5s infinite;}@keyframes pulse-blob{0,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.5);opacity:.5;}}.burst-progress-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:30;color:#fff;font-size:24px;font-weight:700;font-family:var(--font-mono);text-shadow:0 2px 10px rgba(0,0,0,.8);}.progress-bar-bg{width:200px;height:6px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}.progress-bar-fill{height:100%;background:var(--accent-cyan);width:0%;transition:width .2s ease;box-shadow:0 0 10px var(--accent-cyan);}.viewport-container::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(rgba(0,242,254,.05) 1px,transparent 1px) 0 0 / 40px 40px,linear-gradient(90deg,rgba(0,242,254,.05) 1px,transparent 1px) 0 0 / 40px 40px;mask-image:radial-gradient(circle at center,transparent 40%,black 100%);-webkit-mask-image:radial-gradient(circle at center,transparent 40%,black 100%);}.data-panel{background:var(--surface-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-light);border-radius:var(--radius-lg);display:flex;flex-direction:column;flex:.9;min-height:220px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.2);}.data-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border-light);}.dh-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-main);display:flex;align-items:center;gap:10px;}.dh-count{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);background:rgba(0,0,0,.3);padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.05);}.dh-actions{display:flex;gap:8px;}.table-wrap{flex:1;overflow:auto;}.telemetry-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11px;}.telemetry-table th{padding:10px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);background:rgba(11,15,25,.95);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--border-light);}.telemetry-table td{padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.02);color:var(--text-muted);white-space:nowrap;}.telemetry-table tbody tr:hover{background:rgba(0,242,254,.05);}.telemetry-table tbody tr:last-child td{color:var(--text-main);font-weight:500;background:rgba(0,242,254,.03);}.val-time{color:var(--text-muted);}.val-gps{color:var(--accent-cyan);}.val-nav{color:#a78bfa;}.val-ph{color:#f472b6;}.val-tds{color:var(--accent-amber);}.val-temp{color:var(--accent-red);}.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;color:var(--text-dim);gap:12px;}.empty-state .icon{font-size:32px;opacity:.5;}.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}.toast{background:rgba(18,23,33,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:14px 20px;font-size:13px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:slideIn .4s cubic-bezier(.175,.885,.32,1.275) forwards;}.toast.hide{animation:fadeOut .4s ease forwards;}.toast.ok{border-left:4px solid var(--accent-green);}.toast.err{border-left:4px solid var(--accent-red);}.toast.warn{border-left:4px solid var(--accent-amber);}.toast .icon{font-size:16px;}@keyframes slideIn{from{opacity:0;transform:translateX(50px) scale(.9);}to{opacity:1;transform:translateX(0) scale(1);}}@keyframes fadeOut{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(20px);}}.hidden{display:none !important;}@media (max-width:1024px){:root{--sidebar-width:320px;}.metric-grid{grid-template-columns:repeat(2,1fr);}.status-pills{display:none;}}@media (max-width:768px){.sidebar{position:fixed;top:var(--header-height);bottom:0;left:0;width:320px;box-shadow:10px 0 50px rgba(0,0,0,.8);}.main-content{padding:16px;}}
+</style>
+</head>
+<body>
+<div class="ambient-glow"></div>
+<div class="toast-container" id="toast-container"></div>
+<div class="app">
+ <!-- HEADER -->
+ <header class="header">
+ <div style="display: flex; align-items: center; gap: 12px;">
+ <button class="icon-btn" id="toggle-sidebar" title="Toggle Sidebar">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+ </button>
+ <div class="logo-section">
+ <div class="logo-icon">&#127754;</div>
+ <div>
+ <div class="logo-text">S.W.A.M.P</div>
+ <div class="logo-sub">Surface Water Autonomous Mechanical Purifier</div>
+ </div>
+ </div>
+ </div>
+ <div class="status-pills">
+ <div class="pill" title="ESP32 Connection"><div class="dot" id="esp-dot"></div><span id="esp-txt">ESP32 &mdash; Connecting</span></div>
+ <div class="pill" title="AI Brain Service"><div class="dot" id="ai-dot"></div><span id="ai-txt">AI Brain &mdash; Offline</span></div>
+ <div class="mode-badge idle" id="mbadge">IDLE</div>
+ </div>
+ <div class="header-right">
+ </div>
+ </header>
+ <div class="main-container">
+ <!-- SIDEBAR -->
+ <aside class="sidebar" id="sidebar">
+ <div class="tab-nav">
+ <button class="tab-btn active" id="t-nav-b" onclick="switchTab('nav')"><span class="ti">&#128301;</span>Control</button>
+ <button class="tab-btn" id="t-cam-b" onclick="switchTab('cam')"><span class="ti">&#128247;</span>Camera</button>
+ <button class="tab-btn" id="t-ai-b" onclick="switchTab('ai')"><span class="ti">&#129302;</span>Intelligence</button>
+ <button class="tab-btn" id="t-gps-b" onclick="switchTab('gps')"><span class="ti">&#128752;</span>Navigation</button>
+ </div>
+ <div class="tab-panels">
+ <!-- TAB: CONTROL -->
+ <div class="tab-panel active" id="t-nav">
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#128225;</span><span class="card-title">Stream Control</span></div>
+ <div class="card-body">
+ <div class="btn-group">
+ <button class="btn btn-primary" id="btn-stream">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Start Stream
+ </button>
+ <button class="btn" id="btn-still">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg> Get Still
+ </button>
+ </div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#128676;</span><span class="card-title">Drive Mode</span></div>
+ <div class="card-body">
+ <div class="control-row">
+ <span class="control-label">Autonomous Hover</span>
+ <label class="toggle"><input id="hover-mode" type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+ </div>
+ <div class="control-row">
+ <span class="control-label">Manual Override</span>
+ <label class="toggle"><input id="manual-mode" type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+ </div>
+ <div id="dpad-container" class="hidden">
+ <div class="dpad">
+ <button class="dbtn fwd" style="grid-column:2;grid-row:1" onclick="handleDpad('fwd',this)"><span class="dicon">&#9650;</span>FWD</button>
+ <button class="dbtn left" style="grid-column:1;grid-row:2" onclick="handleDpad('left',this)"><span class="dicon">&#9664;</span>LEFT</button>
+ <button class="dbtn stop-btn" style="grid-column:2;grid-row:2" onclick="handleDpad('stop',this)"><span class="dicon">&#9209;</span>STOP</button>
+ <button class="dbtn right" style="grid-column:3;grid-row:2" onclick="handleDpad('right',this)"><span class="dicon">&#9654;</span>RIGHT</button>
+ <button class="dbtn rev" style="grid-column:2;grid-row:3" onclick="handleDpad('rev',this)"><span class="dicon">&#9660;</span>REV</button>
+ </div>
+ <div style="margin-top: 16px;">
+ <div class="control-row" style="border:none; padding:0 0 8px;">
+ <span class="control-label">Motor Speed</span>
+ <div class="speed-val"><span id="speed-val">50</span><span class="speed-unit">PWM</span></div>
+ </div>
+ <input type="range" id="motor_speed_slider" min="20" max="80" value="50">
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#128202;</span><span class="card-title">Telemetry</span></div>
+ <div class="card-body">
+ <div class="control-row" style="border:none; padding:0;">
+ <span class="control-label">Live Sensor Fetch</span>
+ <label class="toggle"><input id="sensor-fetch-toggle" type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+ </div>
+ </div>
+ </div>
+ </div>
+ <!-- TAB: CAMERA -->
+ <div class="tab-panel" id="t-cam">
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#9881;</span><span class="card-title">Hardware Config</span></div>
+ <div class="card-body">
+ <div class="control-row">
+ <span class="control-label">Resolution</span>
+ <select id="framesize" class="default-action">
+ <option value="13">HD 1280x720</option>
+ <option value="10" selected>VGA 640x480</option>
+ <option value="9">HVGA 480x320</option>
+ <option value="8">CIF 400x296</option>
+ <option value="6">QVGA 320x240</option>
+ <option value="0">96x96 FOMO</option>
+ </select>
+ </div>
+ <div class="control-row">
+ <span class="control-label">H-Mirror</span>
+ <label class="toggle"><input id="hmirror" type="checkbox" class="default-action" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+ </div>
+ <div class="control-row">
+ <span class="control-label">V-Flip</span>
+ <label class="toggle"><input id="vflip" type="checkbox" class="default-action" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+ </div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#128190;</span><span class="card-title">Burst Capture</span></div>
+ <div class="card-body">
+ <div class="control-row" style="border:none;">
+ <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+ <span class="control-label" style="font-size:10px; text-transform:uppercase;">Frames</span>
+ <input type="number" id="burst-count" min="1" max="30" value="10" style="width:100%;">
+ </div>
+ <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+ <span class="control-label" style="font-size:10px; text-transform:uppercase;">Interval (ms)</span>
+ <input type="number" id="burst-interval" min="50" max="2000" value="150" style="width:100%;">
+ </div>
+ </div>
+ <button class="btn btn-primary" id="btn-snapshot-sb" style="margin-top: 8px;">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg> Execute Burst
+ </button>
+ </div>
+ </div>
+ </div>
+ <!-- TAB: AI -->
+ <div class="tab-panel" id="t-ai">
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#127919;</span><span class="card-title">Object Detection</span></div>
+ <div class="card-body">
+ <div class="status-bar">
+ <div class="dot" id="det-dot"></div>
+ <span class="status-text" id="det-status-text">AI Brain: Stopped</span>
+ </div>
+ <div class="btn-group">
+ <button class="btn btn-success" id="btn-det-start">&#9654; Initialize</button>
+ <button class="btn btn-danger" id="btn-det-stop">&#9209; Terminate</button>
+ </div>
+ <div class="hint-text">Connects to <code style="color:var(--accent-cyan)">localhost:5050</code>.<br>Requires local launcher batch script.</div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#128200;</span><span class="card-title">Data Visualization</span></div>
+ <div class="card-body">
+ <div class="status-bar">
+ <div class="dot" id="plotter-dot"></div>
+ <span class="status-text" id="plotter-status-text">Plotter: Closed</span>
+ </div>
+ <div class="btn-group">
+ <button class="btn btn-success" id="btn-plotter-start">&#9654; Launch UI</button>
+ <button class="btn btn-danger" id="btn-plotter-stop">&#9209; Close</button>
+ </div>
+ <div class="hint-text">Renders real-time graphs from CSV logs.</div>
+ </div>
+ </div>
+ </div>
+ <!-- TAB: GPS -->
+ <div class="tab-panel" id="t-gps">
+ <div class="card">
+ <div class="card-header"><span class="card-icon">&#128506;</span><span class="card-title">Coverage Boundary</span></div>
+ <div class="card-body">
+ <div class="hint-text" style="margin-top:0; margin-bottom:12px; text-align:left;">Set 4 geospatial points to define the autonomous lawnmower survey path.</div>
+ <div class="control-row" style="border:none;">
+ <span class="corner-lbl" id="cl-a">&#9633; A</span>
+ <div class="gps-input-group">
+ <input type="number" id="lat-a" placeholder="Lat" step="0.000001">
+ <input type="number" id="lon-a" placeholder="Lon" step="0.000001">
+ </div>
+ <button class="btn" style="padding: 6px 12px; flex:0;" onclick="setCorner('A')">Set</button>
+ </div>
+ <div class="control-row">
+ <span class="corner-lbl" id="cl-b">&#9633; B</span>
+ <div class="gps-input-group">
+ <input type="number" id="lat-b" placeholder="Lat" step="0.000001">
+ <input type="number" id="lon-b" placeholder="Lon" step="0.000001">
+ </div>
+ <button class="btn" style="padding: 6px 12px; flex:0;" onclick="setCorner('B')">Set</button>
+ </div>
+ <div class="control-row">
+ <span class="corner-lbl" id="cl-c">&#9633; C</span>
+ <div class="gps-input-group">
+ <input type="number" id="lat-c" placeholder="Lat" step="0.000001">
+ <input type="number" id="lon-c" placeholder="Lon" step="0.000001">
+ </div>
+ <button class="btn" style="padding: 6px 12px; flex:0;" onclick="setCorner('C')">Set</button>
+ </div>
+ <div class="control-row">
+ <span class="corner-lbl" id="cl-d">&#9633; D</span>
+ <div class="gps-input-group">
+ <input type="number" id="lat-d" placeholder="Lat" step="0.000001">
+ <input type="number" id="lon-d" placeholder="Lon" step="0.000001">
+ </div>
+ <button class="btn" style="padding: 6px 12px; flex:0;" onclick="setCorner('D')">Set</button>
+ </div>
+ <div class="hint-text" style="font-family:var(--font-mono); letter-spacing:1px; margin-top:16px;">
+ A &mdash; B<br>D &mdash; C &nbsp;&#8634;
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </aside>
+ <!-- MAIN -->
+ <main class="main-content">
+ <!-- Viewport -->
+ <div class="viewport-container" id="video-wrapper">
+ <div class="viewport-offline" id="vid-placeholder">
+ <div class="icon">&#128247;</div>
+ <div class="title">SENSORY FEED OFFLINE</div>
+ <div class="sub">Initialize stream from the Control tab</div>
+ </div>
+ <div class="live-badge hidden" id="vid-badge"><div class="blob"></div> LIVE</div>
+ <div class="viewport-overlay-controls hidden" id="cam-controls">
+ <button class="vp-btn" id="btn-snapshot" title="Capture Burst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+ <button class="vp-btn danger" id="vid-close" title="Close Feed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+ </div>
+ <img id="stream" src="" crossorigin="anonymous" class="viewport-img">
+ <div class="burst-progress-overlay hidden" id="burst-overlay">
+ <div>PROCESSING <span id="burst-progress">0 / 0</span></div>
+ <div class="progress-bar-bg"><div class="progress-bar-fill" id="burst-fill"></div></div>
+ </div>
+ </div>
+ <!-- Data Table -->
+ <div class="data-panel">
+ <div class="data-header">
+ <div class="dh-title">&#128203; Telemetry Log <span class="dh-count" id="row-count">0 Records</span></div>
+ <div class="dh-actions">
+ <button class="btn" id="export-csv" style="padding: 6px 14px;">
+ <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Export
+ </button>
+ <button class="btn" id="clear-log" style="padding: 6px 14px;">
+ <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> Clear
+ </button>
+ </div>
+ </div>
+ <div class="table-wrap" id="log-content">
+ <table class="telemetry-table">
+ <thead><tr><th>Time</th><th>GPS (Lat, Lon)</th><th>Heading</th><th>Bearing &deg;</th><th>Elev m</th><th>pH</th><th>TDS ppm</th><th>Temp &deg;C</th></tr></thead>
+ <tbody id="data-tbody">
+ <tr><td colspan="8">
+ <div class="empty-state">
+ <div class="icon">&#128225;</div>
+ <div>Awaiting sensor telemetry stream...</div>
+ </div>
+ </td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </main>
+ </div>
+</div>
+<script>
+'use strict';
+const baseHost = document.location.origin; 
+const streamUrl = baseHost + ':81';
+const $ = id => document.getElementById(id);
+// Custom Toast
+function showToast(msg, type='ok', ms=4000) {
+  const container = $('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  let icon = '✓';
+  if(type === 'err') icon = '✕';
+  if(type === 'warn') icon = '⚠';
+  el.innerHTML = `<span class="icon">${icon}</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 500);
+  }, ms);
+}
+// Tab switching
+let activeTab='nav';
+window.switchTab = name => {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  $('t-'+name).classList.add('active');
+  $('t-'+name+'-b').classList.add('active');
+  activeTab = name;
+};
+// Sidebar
+$('toggle-sidebar').onclick = () => $('sidebar').classList.toggle('collapsed');
+if(window.innerWidth <= 1024) $('sidebar').classList.add('collapsed');
+// ESP32 ping
+async function pingESP(){
+  try{
+    const r=await fetch(baseHost+'/status',{signal:AbortSignal.timeout(2000)});
+    if(r.ok){$('esp-dot').className='dot alive';$('esp-txt').textContent='ESP32 \u2014 Connected';return;}
+  }catch{}
+  $('esp-dot').className='dot err';$('esp-txt').textContent='ESP32 \u2014 Unreachable';
+}
+pingESP(); setInterval(pingESP, 5000);
+// Mode badge
+function setMode(m){
+  const el=$('mbadge'); el.className='mode-badge '+m;
+  const L={idle:'IDLE',manual:'MANUAL',auto:'AUTONOMOUS',ai:'AI OVERRIDE'};
+  el.textContent = L[m] || m.toUpperCase();
+}
+// Command — encodeURIComponent encodes ':' → '%3A' and ',' → '%2C', but the
+// ESP32's httpd_query_key_value() returns the RAW (non-decoded) query value.
+// This caused SPEED:XX and SET_X:lat,lon to be silently dropped because the
+// string comparison in app_httpd.cpp never matched 'SPEED%3A80'.
+// Fix: encode first (for safety), then restore the chars our commands use.
+window.sendCmd = cmd => fetch(baseHost+'/action?go='+encodeURIComponent(cmd).replace(/%3A/gi,':').replace(/%2C/gi,',')).catch(console.error);
+// AI Brain mode lock
+const AI_URL='http://localhost:5051';
+async function setAIMode(pause){
+  try{await fetch(AI_URL+'/'+(pause?'pause':'resume'),{method:'POST'});}catch{}
+}
+// D-Pad
+let curDir='stop';
+window.handleDpad = (cmd, btn) => {
+  document.querySelectorAll('.dbtn').forEach(b => b.classList.remove('act'));
+  if(cmd==='stop'||curDir===cmd){curDir='stop';sendCmd('stop');}
+  else{
+    // Always send current speed BEFORE the direction command so the Mega's
+    // motorSpeed is updated for this press — fixes the "speed slider is ignored"
+    // bug where motorSpeed stayed at 50 (default) unless the slider was
+    // explicitly released (onchange) before pressing a D-pad button.
+    sendCmd('SPEED:'+$('motor_speed_slider').value);
+    curDir=cmd;btn&&btn.classList.add('act');sendCmd(cmd);
+  }
+};
+// Speed — update display on every pixel of slider movement (oninput),
+// but only flush the command to the bot when the thumb is released (onchange).
+$('motor_speed_slider').oninput = () => $('speed-val').textContent = $('motor_speed_slider').value;
+$('motor_speed_slider').onchange = () => sendCmd('SPEED:'+$('motor_speed_slider').value);
+// Mode toggles
+const manEl=$('manual-mode'), hovEl=$('hover-mode');
+manEl.onchange = () => {
+  if(manEl.checked){
+    hovEl.checked=false; sendCmd('manual'); setAIMode(true); setMode('manual');
+    showToast('Manual Override Activated', 'warn');
+  } else {
+    sendCmd('manual'); setAIMode(false); setMode('idle');
+  }
+  handleDpad('stop');
+  $('dpad-container').classList.toggle('hidden', !manEl.checked);
+};
+hovEl.onchange = () => {
+  if(hovEl.checked){
+    manEl.checked=false; $('dpad-container').classList.add('hidden');
+    sendCmd('auto'); setMode('auto'); showToast('Autonomous Hover Engaged', 'ok'); switchTab('gps');
+  } else {
+    sendCmd('manual'); setMode('idle');
+  }
+};
+// Sensor fetch
+let fetchOn=false;
+$('sensor-fetch-toggle').onchange = () => {
+  fetchOn=$('sensor-fetch-toggle').checked;
+  sendCmd(fetchOn?'start_sensor':'stop_sensor');
+  showToast(fetchOn?'Telemetry stream initialized':'Telemetry stream paused', 'ok');
+};
+// GPS corners
+window.setCorner = L => {
+  const lat=parseFloat($('lat-'+L.toLowerCase()).value), lon=parseFloat($('lon-'+L.toLowerCase()).value);
+  if(isNaN(lat)||isNaN(lon)){ showToast('Invalid coordinates for Corner '+L, 'err'); return; }
+  sendCmd('SET_'+L+':'+lat.toFixed(6)+','+lon.toFixed(6));
+  const lbl=$('cl-'+L.toLowerCase()); lbl.innerHTML='&#10003; '+L; lbl.classList.add('set');
+  showToast('Corner '+L+' mapped \u2192 '+lat.toFixed(5)+', '+lon.toFixed(5));
+};
+// Feed
+let streaming=false;
+const setFeed = type => {
+  const isV=type==='stream', isS=type==='still', act=isV||isS;
+  const img=$('stream');
+  if(isV) img.src=streamUrl+'/stream';
+  else if(isS) img.src=baseHost+'/capture?_cb='+Date.now();
+  else { img.src=''; window.stop&&window.stop(); }
+  img.classList.toggle('active', act);
+  $('vid-placeholder').classList.toggle('hidden', act);
+  $('vid-badge').classList.toggle('hidden', !act);
+  $('cam-controls').classList.toggle('hidden', !act);
+  const btn = $('btn-stream');
+  if(isV) {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg> Stop Stream';
+    btn.className = 'btn btn-danger';
+  } else {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Start Stream';
+    btn.className = 'btn btn-primary';
+  }
+  streaming=isV;
+};
+$('btn-stream').onclick = () => setFeed(streaming?'stop':'stream');
+$('btn-still').onclick = () => setFeed('still');
+$('vid-close').onclick = () => setFeed('stop');
+// Burst
+async function doBurst(){
+  const n=Math.max(1,Math.min(30,parseInt($('burst-count').value)||10));
+  const iv=Math.max(50,Math.min(2000,parseInt($('burst-interval').value)||150));
+  const ov=$('burst-overlay'), fill=$('burst-fill');
+  $('btn-snapshot').disabled=true; $('btn-snapshot-sb').disabled=true;
+  ov.classList.remove('hidden');
+  $('burst-progress').textContent='0 / '+n; fill.style.width='0%';
+  let sv=0, fl=0;
+  for(let i=0; i<n; i++){
+    $('burst-progress').textContent=(i+1)+' / '+n; fill.style.width=(((i+1)/n)*100)+'%';
+    try{
+      const res=await fetch(baseHost+'/capture?_cb='+Date.now());
+      if(!res.ok) throw 0;
+      const blob=await res.blob(), url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.download='SWAMP_'+new Date().toISOString().replace(/[:.]/g,'-')+'_'+(i+1)+'of'+n+'.jpg';
+      a.href=url; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url), 6000); sv++;
+    }catch{ if(++fl>=3){ showToast('Burst aborted \u2014 '+fl+' errors', 'err'); break; } }
+    if(i<n-1) await new Promise(r=>setTimeout(r, iv));
+  }
+  ov.classList.add('hidden'); 
+  $('btn-snapshot').disabled=false; $('btn-snapshot-sb').disabled=false;
+  if(sv>0) showToast(fl?sv+' saved | '+fl+' failed':'Burst complete \u2014 '+sv+' frames saved', fl?'warn':'ok');
+}
+$('btn-snapshot').onclick=doBurst; $('btn-snapshot-sb').onclick=doBurst;
+// Camera config
+const actEls=document.querySelectorAll('.default-action');
+actEls.forEach(el=>el.onchange=()=>fetch(baseHost+'/control?var='+el.id+'&val='+(el.type==='checkbox'?(el.checked?1:0):el.value)).catch(console.error));
+fetch(baseHost+'/status').then(r=>r.json()).then(s=>actEls.forEach(el=>{if(s[el.id]!==undefined)el[el.type==='checkbox'?'checked':'value']=s[el.id];})).catch(()=>{});
+// Sensor polling
+const log=[]; let cleared=false;
+function updCards(v){
+  const lat=parseFloat(v[0]), lon=parseFloat(v[1]);
+  if(!isNaN(lat) && !isNaN(lon)) $('sc-gps').textContent=lat.toFixed(5)+', '+lon.toFixed(5);
+  if(v[5]) $('sc-ph').textContent=parseFloat(v[5]).toFixed(2);
+  if(v[6]) $('sc-tds').textContent=parseFloat(v[6]).toFixed(0);
+  if(v[7]) $('sc-temp').textContent=parseFloat(v[7]).toFixed(1);
+}
+setInterval(() => {
+  if(!fetchOn) return;
+  fetch(baseHost+'/sensordata').then(r=>r.ok?r.text():'').then(data=>{
+    if(!data||!data.trim()) return;
+    const v = data.trim().split(/[\s,]+/);
+    if(!cleared){ $('data-tbody').innerHTML=''; cleared=true; }
+    const t = new Date().toLocaleTimeString('en-GB');
+    log.push({t, v, ts:new Date().toISOString()});
+    const tr = document.createElement('tr');
+    tr.innerHTML = [
+      `<span class="val-time">${t}</span>`,
+      `<span class="val-gps">${v[0]||'—'}</span>, <span class="val-gps">${v[1]||'—'}</span>`,
+      `<span class="val-nav">${v[2]||'—'}</span>`,
+      `<span class="val-nav">${v[3]||'—'}</span>`,
+      `<span class="val-nav">${v[4]||'—'}</span>`,
+      `<span class="val-ph">${v[5]||'—'}</span>`,
+      `<span class="val-tds">${v[6]||'—'}</span>`,
+      `<span class="val-temp">${v[7]||'—'}</span>`
+    ].map(c=>`<td>${c}</td>`).join('');
+    $('data-tbody').appendChild(tr);
+    while($('data-tbody').children.length > 100) $('data-tbody').firstChild.remove();
+    const lc = $('log-content');
+    lc.scrollTop = lc.scrollHeight;
+    $('row-count').textContent = log.length + ' Record' + (log.length !== 1 ? 's' : '');
+    updCards(v);
+  }).catch(console.error);
+}, 1000);
+// CSV export
+$('export-csv').onclick = () => {
+  if(!log.length){ showToast('No data available to export', 'warn'); return; }
+  const csv = ['Timestamp,Time,Latitude,Longitude,Mag.Dir,Mag.Angle,Elev,pH,TDS,Temp',
+    ...log.map(e => e.ts+','+e.t+','+[0,1,2,3,4,5,6,7].map(i=>e.v[i]||'').join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'SWAMP_Telemetry_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  showToast('Data exported successfully', 'ok');
+};
+$('clear-log').onclick = () => {
+  log.length=0; cleared=false;
+  $('data-tbody').innerHTML='<tr><td colspan="8"><div class="empty-state"><div class="icon">&#128225;</div><div>Awaiting sensor telemetry stream...</div></div></td></tr>';
+  $('row-count').textContent='0 Records';
+  showToast('Telemetry log cleared', 'ok');
+};
+// AI Detection launcher
+const LURL='http://localhost:5050';
+function setDetUI(run){
+  $('det-dot').classList.toggle('run',run); 
+  const sl=$('det-status-text'); sl.classList.toggle('run',run); sl.textContent=run?'AI Brain: Active':'AI Brain: Stopped';
+  $('ai-dot').className='dot'+(run?' alive':''); $('ai-txt').textContent=run?'AI Brain \u2014 Active':'AI Brain \u2014 Offline';
+  $('btn-det-start').disabled=run; $('btn-det-stop').disabled=!run;
+  if(run) setMode('ai'); else if(!manEl.checked && !hovEl.checked) setMode('idle');
+}
+async function detAct(ep){
+  try{
+    const res=await fetch(LURL+'/'+ep,{method:'POST'}), data=await res.json();
+    const run = data.status==='started' || data.status==='already_running';
+    setDetUI(ep==='start'?run:false);
+    showToast(ep==='start'?(run?'Detection initialized (PID '+data.pid+')':(data.message||'Failed')):'Detection terminated', (run||ep==='stop')?'ok':'err');
+  }catch{ showToast('Launcher unreachable \u2014 verify start_launcher.bat', 'err'); }
+}
+$('btn-det-start').onclick = () => detAct('start'); $('btn-det-stop').onclick = () => detAct('stop');
+setInterval(async() => { try{ const r=await fetch(LURL+'/status',{signal:AbortSignal.timeout(1500)}), d=await r.json(); setDetUI(d.running); }catch{} }, 3000);
+// Plotter launcher
+function setPlotUI(run){
+  $('plotter-dot').classList.toggle('run',run);
+  const sl=$('plotter-status-text'); sl.classList.toggle('run',run); sl.textContent=run?'Plotter: Active':'Plotter: Closed';
+  $('btn-plotter-start').disabled=run; $('btn-plotter-stop').disabled=!run;
+}
+async function plotAct(ep){
+  try{
+    const res=await fetch(LURL+'/plotter/'+ep,{method:'POST'}), data=await res.json();
+    const run = data.status==='started' || data.status==='already_running';
+    setPlotUI(ep==='start'?run:false);
+    showToast(ep==='start'?(run?'Visualizer launched (PID '+data.pid+')':(data.message||'Failed')):'Visualizer closed', (run||ep==='stop')?'ok':'err');
+  }catch{ showToast('Launcher unreachable \u2014 verify start_launcher.bat', 'err'); }
+}
+$('btn-plotter-start').onclick = () => plotAct('start'); $('btn-plotter-stop').onclick = () => plotAct('stop');
+setInterval(async() => { try{ const r=await fetch(LURL+'/plotter/status',{signal:AbortSignal.timeout(1500)}), d=await r.json(); setPlotUI(d.running); }catch{} }, 3000);
+setDetUI(false); setPlotUI(false);
+</script>
+</body>
+</html>
