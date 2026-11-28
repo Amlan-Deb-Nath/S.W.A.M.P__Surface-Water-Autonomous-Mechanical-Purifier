@@ -1,6 +1,6 @@
 # Field & Bench Telemetry Datasets
 
-All CSV logs are recorded by the ESP32 web dashboard ([s_w_a_m_p_frontend_v4.html](../src/esp32_cam/frontend/s_w_a_m_p_frontend_v4.html)) polling `GET /sensordata` at `1 Hz` (`SENSOR_INTERVAL = 1000 ms` on the Arduino Mega).
+All CSV logs are recorded by the ESP32 web dashboard ([decoded.html](../src/esp32_cam/frontend/decoded.html)) polling `GET /sensordata` at `1 Hz` (`SENSOR_INTERVAL = 1000 ms` on the Arduino Mega).
 
 > **Timezone note:** The `Timestamp` column is browser UTC (`toISOString()`), while `Time` is browser local wall-clock time (`toLocaleTimeString('en-GB')`, Bangladesh Standard Time, `UTC+06:00`).
 
