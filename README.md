@@ -1,0 +1,221 @@
+# S.W.A.M.P. — Surface Water Autonomous Mechanical Purifier
+
+**S.W.A.M.P.** is a low-cost, twin-hull autonomous surface catamaran built to skim floating solid debris from calm urban ponds while logging georeferenced water-quality telemetry. Built in Dhaka for **BDT 28,755 (USD 232)** using hot-wire-cut Styrofoam hulls sheathed in fiberglass epoxy, laser-cut acrylic paddle wheels, an Arduino Mega 2560 navigation controller, an ESP32-S3-EYE Wi-Fi camera hub, and a shore-laptop YOLOv8n detector, the tested prototype logged **1,853** field records across four September 2026 trials on Jagannath Hall pond and demonstrated vision-guided steering and passive capture of a floating plastic bottle.
+
+![S.W.A.M.P. v5.0 prototype operating on Jagannath Hall pond](assets/swamp_prototype_pond.jpg)
+*S.W.A.M.P. v5.0 field prototype on Jagannath Hall pond (University of Dhaka, September 2026), showing the fiberglass-coated catamaran hulls, laser-cut acrylic paddle wheels, fixed wire-mesh bow guide fences, submerged collection bin, plywood electronics enclosure, and top-mounted camera shroud.*
+
+---
+
+## Background, Purpose, and Scope
+
+Urban lakes and ponds in Dhaka accumulate floating plastics, polythene, and organic litter faster than manual bank-side or small-boat crews can clear them, while leaving no continuous spatial record of water condition (documented in course proposal and paper records; see [DATA_README.md](data/DATA_README.md) and [BUILD_AND_OPERATION.md](docs/BUILD_AND_OPERATION.md)). Commercial robotic skimmers (such as the RanMarine WasteShark at EUR 23,500) target ports and marinas at orders-of-magnitude higher cost.
+
+In this project, **"purifier"** refers strictly to **mechanical removal of macroscopic floating solid debris** into a passive `~31 L` submerged wire-mesh hopper (`458 x 203 x 333 mm`), paired with **georeferenced surface-water sensing** (`TDS`, `temperature`, and uncalibrated `pH`). **This prototype does not perform chemical filtration, dissolved-pollutant removal, pathogen disinfection, or drinking-water treatment.** It is designed for calm, shallow inland ponds (`>= 0.25 m` water depth) within `2.4 GHz` Wi-Fi range of a shore laptop.
+
+---
+
+## System at a Glance
+
+| Parameter | Value and Unit | Basis | Source |
+| :--- | :--- | :--- | :--- |
+| **Overall envelope (`L x H x W`)** | `937.6 x 487.6 x 808.5 mm` | Verified STEP export (`Swamp_Assem_5.0.step`, collapsed) | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) |
+| **Hull dimensions (each)** | `650 x 147 x 130 mm` (profile); `490 mm` center spacing | CAD hull profile / layout | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) |
+| **Collection bin envelope** | `458 x 203 x 333 mm` (`~31 L`), floor `142 mm` below design WL | CAD `trash_box.SLDPRT` & hydrostatic layout | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) |
+| **Design mass & draft** | `6.0 kg` est. mass; `73 mm` draft, `57 mm` freeboard (`41%` immersed) | CAD hydrostatic integration (prototype not yet weighed) | `SWAMP_version 7.md` §III-B |
+| **Max buoyancy & payload margin** | `14.6 kg` full immersion; `~4 kg` payload to `30 mm` freeboard | CAD hydrostatic integration (`7.0 mm/kg` sinkage) | `SWAMP_version 7.md` §III-B |
+| **Transverse stability (`GM_T`)** | `>= 1.12 m` (worst-case `KG = 0.39 m` at antenna tip) | CAD hydrostatic integration | `SWAMP_version 7.md` §III-B |
+| **Propulsion** | `2x` `12 V` `300 RPM` DC gear motors; `260 mm` dia. `10`-blade paddle wheels | Component rating & `Circle.SLDPRT` / `Impeller.SLDPRT` | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md), [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md) |
+| **Power supply** | `3S` LiPo (`11.1 V` nom. / `12.6 V` full) + `12 V -> 5 V` `3 A` UBEC | Hardware spec (`2200 mAh` pack in CAD) & wiring doc | [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md) |
+| **Controllers & radio** | Arduino Mega 2560 R3 + ESP32-S3-EYE (`Wi-Fi AP 192.168.4.1`) | Firmware verified (`115200` baud `Serial1` via LLC) | [SWAMP_Master.ino](src/arduino_mega/SWAMP_Master/SWAMP_Master.ino), [ModifedWebServer.ino](src/esp32_cam/ModifedWebServer/ModifedWebServer.ino) |
+| **Navigation & water sensors** | u-blox NEO-6M GPS (`2.5 m` CEP rating), QMC5883L (`0x0D`), DS18B20 (`±0.5 °C`), analog TDS (`0–1000 ppm`) & pH (`0–14`) | Component ratings & firmware config | [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md) |
+| **Median trial ground speed** | `0.18 m/s` (moving records, 10 Sep run 1) | Measured from field GPS log (`Froude ~ 0.07`) | [sensor_data_2026-09-10_run1.csv](data/raw/sensor_data_2026-09-10_run1.csv) |
+| **Field telemetry logged** | `1,853` records (`1,814` valid GPS fixes) across 4 Sep runs | Measured CSV logs | [DATA_README.md](data/DATA_README.md) |
+| **Prototype ledger cost** | `28,755 BDT` (`USD 232` at `124 BDT/USD`) | Project expense ledger (excludes shore laptop & labor) | [Cost & Affordability](#cost-and-affordability) |
+
+---
+
+## How One Operating Cycle Works
+
+```mermaid
+flowchart LR
+    UI["Web Browser UI\n(192.168.4.1)"] <-->|"HTTP GET /action, /sensordata\nMJPEG :81/stream"| ESP["ESP32-S3-EYE\nWi-Fi AP: S.W.A.M.P_BOT\nModifedWebServer.ino"]
+    AI["Shore Laptop AI Brain\nYOLOv8n (best.pt)\nswamp_brain.py"] <-->|"HTTP GET /capture & /action\nPOST localhost:5051/pause"| ESP
+    ESP <-->|"UART Serial1 @ 115200 baud\nvia 3.3V<->5V BSS138 LLC"| MEGA["Arduino Mega 2560\nSWAMP_Master.ino"]
+    GPS["GY-NEO-6M GPS\n(Serial2 9600)"] --> MEGA
+    COMP["QMC5883L Compass\n(I2C 0x0D)"] --> MEGA
+    WQ["DS18B20 (D8), pH (A0), TDS (A1)"] --> MEGA
+    MEGA -->|"PWM D2..D5"| DRV["2x BTS7960 H-Bridges\n(12V Motor Rail)"]
+    DRV --> MOT["2x 12V 300RPM Motors\nOutboard Paddle Wheels"]
+```
+
+### Material, Power, and Control Paths
+
+1. **Material path (debris & water):** As the catamaran moves forward, floating debris enters between the angled bow wire-mesh fences (`fixed` on the built prototype; modeled as servo wings in CAD), passes through the `343 mm` inter-hull channel beneath the electronics enclosure, and settles inside the submerged `31 L` wire-mesh bin (`trash_box`). Water drains freely through the mesh while submerged probes (`DS18B20`, `pH`, `TDS`) continuously contact water at the bow. At the end of a sortie, the operator lifts or pulls the bin along its drawer-slide rails (`Fix Part`) to empty collected waste manually.
+2. **Power path:** Switching the **manual** SPST main toggle closes the `3S` LiPo circuit through an inline `10–20 A` blade fuse. Unregulated `~12 V` feeds the `VCC` rails of both BTS7960 motor drivers directly, while a `12 V -> 5 V` (`3 A`) UBEC supplies regulated `5 V` to the Arduino Mega 2560, BTS7960 logic, LLC HV rail, water probes, and ESP32-S3-EYE (`3.3 V` onboard LDO). The Mega's `3.3 V` pin supplies the QMC5883L magnetometer and LLC LV rail.
+3. **Control path (autonomous, timed, remotely commanded, and manual):**
+   - **Startup (manual):** Power on the boat, place it in the pond, connect the shore laptop to `S.W.A.M.P_BOT`, and open `http://192.168.4.1/`.
+   - **Coverage setup (remotely commanded):** Operator enters four GPS corners (`A`, `B`, `C`, `D`) in the browser UI (`SET_A:lat,lon` ... `SET_D:lat,lon`) and toggles **Autonomous Hover** (`AUTO`) and **Live Sensor Fetch** (`start_sensor`).
+   - **Autonomous GPS sweep (autonomous + timed):** `PathPlanner.ino` generates a boustrophedon (lawnmower) grid at `2.0 m` strip spacing (`STRIP_WIDTH_M = 2.0`, max `200` waypoints). `Autonomous.ino` compares Haversine bearing against a 5-sample circular-mean compass reading. If heading error `> ±10°`, it drives a timed turn burst (`80`, `150`, or `220 ms` at `35` PWM), stops for a `180 ms` motor-off magnetic settle (`ROTATE_SETTLE_MS`), and re-reads the compass; otherwise it drives forward at `50` PWM until within `2.0 m` (`WAYPOINT_RADIUS_METERS`) of the waypoint.
+   - **Vision-guided waste approach (autonomous + timed):** When `swamp_brain.py` detects class `0` (`Trash`, `conf >= 0.40`) on the `320 px` inference stream, a `3`-frame vote buffer commits (`1` vote to move, `2` votes to stop), sends `PAUSE_AUTO` (preserving `current_waypoint`), sets `SPEED:20` for turns or `SPEED:40` for center approach, executes a physics-timed turn (`t = (angle/360) * 3.0 * 0.50`, min `0.05 s`), and clears the vote buffer. When `3` consecutive frames have no target, it sends `RESUME_AUTO`.
+   - **Manual override & stop (remotely commanded + timed):** Toggling **Manual Override** in the browser sends `POST http://localhost:5051/pause` to silence `swamp_brain.py` and sends `MANUAL` to halt autonomy. Pressing `STOP` triggers an `8`-step non-blocking `320 ms` PWM ramp-down (`initSmoothStop()` / `tickSmoothStop()`).
+
+| ![Paddle wheel and hull detail on pond](assets/swamp_paddle_wheel_detail.jpg) | ![SolidWorks Swamp Assem 5.0 isometric view](assets/cad_assembly_iso.png) |
+| :---: | :---: |
+| *Outboard 260 mm laser-cut acrylic paddle wheel, printed hub, fiberglass hull skin, and bow water probes.* | *Collapsed SolidWorks 2025 assembly (`Swamp Assem 5.0 .SLDASM`, `937.6 x 487.6 x 808.5 mm`).* |
+
+![Exploded CAD view of Swamp Assem 5.0 with component key](assets/cad_exploded_keyed.png)
+*Exploded SolidWorks 2025 view (`Swamp Assem 5.0 .SLDASM`) mapping all 10 major structural and mechanical subassemblies; note that item 1 (`Guide Assem`) is modeled with MG995 servos in CAD whereas the tested prototype used fixed wire-mesh fences.*
+
+---
+
+## Mechanical, Electrical, and Software Design
+
+- **Mechanical (`hardware/cad/`):** Styrofoam blocks hot-wire cut from CNC plywood templates and laminated with fiberglass epoxy replaced a quoted `BDT 14,000` 3D-printed shell. Outboard paddle wheels (3D-printed hub + laser-cut `3 mm` acrylic discs/blades) avoid propeller entanglement in floating plastic film and weeds. A passive `31 L` ornament-display wire-mesh bin on cabinet drawer slides eliminates conveyor complexity. See [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) for all native files, verified STEP (`Swamp_Assem_5.0.step`), STLs, and PDF drawings.
+- **Electrical (`hardware/electrical/`):** Dual BTS7960 H-bridges handle motor current while keeping logic isolated at `5 V`; a BSS138 bidirectional logic-level converter bridges the `5 V` Mega `Serial1` (`D18/D19`) and `3.3 V` ESP32-S3 (`GPIO 21/47`) at `115200` baud. See [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md) and [wiring_diagram.png](hardware/electrical/wiring_diagram.png).
+- **Software (`src/`):**
+  - **Arduino Mega firmware** ([SWAMP_Master.ino](src/arduino_mega/SWAMP_Master/SWAMP_Master.ino), [Motorcontrol.ino](src/arduino_mega/SWAMP_Master/Motorcontrol.ino), [Autonomous.ino](src/arduino_mega/SWAMP_Master/Autonomous.ino), [PathPlanner.ino](src/arduino_mega/SWAMP_Master/PathPlanner.ino), [Sensor.ino](src/arduino_mega/SWAMP_Master/Sensor.ino)).
+  - **ESP32-S3-EYE web server & stream** ([ModifedWebServer.ino](src/esp32_cam/ModifedWebServer/ModifedWebServer.ino), [app_httpd.cpp](src/esp32_cam/ModifedWebServer/app_httpd.cpp), [s_w_a_m_p_frontend_v4.html](src/esp32_cam/frontend/s_w_a_m_p_frontend_v4.html)). Note: `camera_index.h` contains the gzipped UI from [decoded.html](src/esp32_cam/frontend/decoded.html); `s_w_a_m_p_frontend_v4.html` is the formatted standalone source.
+  - **Shore-laptop AI & launcher** ([swamp_brain.py](src/ai_brain/swamp_brain.py), [launcher.py](src/ai_brain/launcher.py), custom weights [best.pt](src/ai_brain/best.pt)).
+
+### Hardware–Software Interface
+
+| Input or Trigger | Code Location | Output or Actuator | Physical Result |
+| :--- | :--- | :--- | :--- |
+| Browser D-pad (`FWD`/`REV`/`LEFT`/`RIGHT`) + slider (`20–80`) | `app_httpd.cpp` `action_handler()` → `SWAMP_Master.ino` `loop()` → `Motorcontrol.ino` | `L_LPWM/L_RPWM` (`D2/D3`), `R_LPWM/R_RPWM` (`D4/D5`) | Differential rotation of left/right 12 V paddle wheels at `motorSpeed` PWM |
+| Browser `STOP` button | `SWAMP_Master.ino` (`cmd == "STOP"`) → `initSmoothStop()` / `tickSmoothStop()` | 8-step PWM ramp (`SMOOTH_STEPS=8`, `40 ms`/step) | `320 ms` non-blocking deceleration to zero without blocking `Serial2` GPS |
+| 4 GPS corners (`SET_A..D:lat,lon`) + `AUTO` | `PathPlanner.ino` `generateCoveragePath()` → `Autonomous.ino` `runAutonomousStep()` | Waypoints `wp_lat[]`/`wp_lon[]`; `turnLeft/Right()` (`35` PWM) or `moveForward()` (`50` PWM) | Lawnmower sweeps (`2.0 m` strips, `2.0 m` arrival radius, `±10°` heading band) |
+| ESP32 OV2640 frame (`320x240` QVGA) + YOLOv8 `best.pt` (`conf >= 0.40`) | `swamp_brain.py` `FrameGrabber` → `ZONE_PARAMS` (`17%/34%/66%/83%`) → `action_handler` | `PAUSE_AUTO`/`RESUME_AUTO`, `SPEED:20` or `40`, `ai_left`/`ai_right`/`ai_fwd`/`ai_stop` | Steers catamaran toward floating trash centroid; pauses and resumes GPS grid |
+| `Live Sensor Fetch` toggle (`START_SENSOR`) | `SWAMP_Master.ino` (`SENSOR_INTERVAL = 1000 ms`) → `Sensor.ino` `readAndSendSensors()` | `DATA:lat,lon,dir,angle,elev,pH,TDS,temp` → `/sensordata` | Logs `1 Hz` telemetry row to browser table and CSV export |
+
+### Implemented Fault Behavior & Calibration Notes
+
+- **Stale/missing GPS (`Autonomous.ino`):** If `!gps.location.isValid() || gps.location.age() > 2000UL`, `runAutonomousStep()` calls `stopMotors()` and skips navigation until a fresh fix arrives.
+- **Magnetometer failure (`Autonomous.ino`):** `readCompassHeading()` averages `5` samples (`500 us` apart) via `sin`/`cos`; if all fail, it returns `lastValidHeading` instead of snapping to `0°`.
+- **Serial buffer protection (`SWAMP_Master.ino` / `ModifedWebServer.ino`):** Fixed-length `char` buffers (`100` / `150` chars) discard overflows cleanly to avoid AVR heap fragmentation.
+- **Sensor calibration caveats (`Sensor.ino`):** `readTDS()` uses a `20`-sample median filter (`40 ms` spacing) with temperature compensation (`1.0 + 0.02*(T - 25)`), but no conductivity standard calibration factor was applied. `readTemperature()` returns `32.0 °C` if DS18B20 reports `<= -100.0 °C`. **`readpH()` currently adds `rand_ph_2 * rand_ph` (`~14.5–15.2` pH units of debug offset + jitter) to `7 + (2.5 - volt)/0.18`**, and the 17 Sep hardware logs had the pH input pinned near `5 V`.
+
+---
+
+## Performance and Testing
+
+Field trials were conducted on **Jagannath Hall pond** (University of Dhaka, `23.729°N, 90.393°E`) in August–September 2026 (see [DATA_README.md](data/DATA_README.md) and `SWAMP_version 7.md`). A `~1,660 m^2` rectangular survey boundary (`A–B–C–D`, `60` waypoints, `642 m` total path at `2.0 m` strip spacing) was configured on the control station.
+
+| Session | CSV Dataset | Duration (min) | Records | Valid GPS | TDS (ppm) | Temp (°C) | Notes |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **10 Sep, Run 1** | [sensor_data_2026-09-10_run1.csv](data/raw/sensor_data_2026-09-10_run1.csv) | `27.0` | `1,405` | `1,366` | `102–109` | `30.4–31.2` | Mixed autonomous/manual run (`0.18 m/s` median moving speed) |
+| **10 Sep, Run 2** | [sensor_data_2026-09-10_run2.csv](data/raw/sensor_data_2026-09-10_run2.csv) | `3.6` | `180` | `180` | `113–115` | `31.3–31.6` | Short pond run |
+| **17 Sep, Stationary** | [SWAMP_Telemetry_2026-09-17_stationary.csv](data/raw/SWAMP_Telemetry_2026-09-17_stationary.csv) | `0.9` | `50` | `50` | `124–126` | `31.1` | Stationary sensor test |
+| **17 Sep, Run** | [SWAMP_Telemetry_2026-09-17_run.csv](data/raw/SWAMP_Telemetry_2026-09-17_run.csv) | `3.8` | `218` | `218` | `134–137` | `30.9–31.0` | Final-configuration run (default for `data_plotter.py`) |
+| **Total (September)** | — | `35.3` | **`1,853`** | **`1,814`** | `102–137` | `30.4–31.6` | Earlier August logs also in [data/raw/](data/raw/) |
+
+![Jagannath Hall pond GPS tracks and TDS spatial distribution](assets/results_field_survey.png)
+*Field survey results generated from [sensor_data_2026-09-10_run1.csv](data/raw/sensor_data_2026-09-10_run1.csv) and [SWAMP_Telemetry_2026-09-17_run.csv](data/raw/SWAMP_Telemetry_2026-09-17_run.csv) via [generate_results_figures.py](analysis/generate_results_figures.py). Columns plotted: `Latitude`, `Longitude` (decimal degrees), `Mag.Angle` (deg), and `TDS` (ppm), filtering `INVALID` / `(0,0)` GPS entries.*
+
+| ![Web UI and YOLOv8 live detection window](assets/ui_and_yolo_detection.png) | ![17 Sep TDS time series with Z-score filter](assets/plots/time_vs_tds.png) |
+| :---: | :---: |
+| *Control hub UI ([s_w_a_m_p_frontend_v4.html](src/esp32_cam/frontend/s_w_a_m_p_frontend_v4.html)) alongside `swamp_brain.py` detecting floating trash (`conf = 0.92`, `ZONE: center`, `ACT: ai_fwd`).* | *17 Sep TDS time series generated by [data_plotter.py](analysis/data_plotter.py) (`|z| < 2.0` filter; mean `134.79 ± 0.41 ppm`).* |
+
+### Experimental Limitations & Caveats
+
+1. **Waste capture rate is not yet quantified:** On 8 September, a filmed run demonstrated end-to-end vision tracking, alignment, bow passage, and retention of a floating plastic bottle in the mesh bin (`SWAMP_version 7.md` §VI-C). However, counted multi-trial capture efficiency (`captured / released` across varied bearings and ranges) was not measured.
+2. **Optimistic offline vision metrics:** `best.pt` (`YOLOv8n`, `1` class `Trash`) was trained for `60` epochs at `640 px` (`batch=16`) on `~1,700` burst-captured pond frames, yielding validation `precision = 0.997`, `recall = 0.976`, `mAP@0.50 = 0.993`, `mAP@0.50:0.95 = 0.925`. Because burst frames have near-duplicate neighbors and live inference runs at `320 px` (`QVGA` JPEG), real-world field detection rate and FPS remain unmeasured.
+3. **GPS & compass precision limits:** In the 27-minute 10 Sep log (a mixed autonomous/manual session because autonomous-only transitions were not logged), `65%` of `1,366` valid fixes fell inside `A–B–C–D`, `45%` of consecutive coordinate pairs repeated unchanged, and `17` steps jumped `> 3 m` (max `12.6 m`). The `2.0 m` strip width is tighter than the NEO-6M's `2.5 m` CEP, and uncalibrated compass headings differed from GPS course-over-ground by a median of `47°`.
+4. **Water-quality calibration:** TDS varied smoothly (`~7 ppm` within any single run), but the `104 -> 135 ppm` week-over-week shift cannot be separated from uncalibrated probe drift. As noted above, `pH` logs are invalid due to hardware pinning and firmware offset.
+
+---
+
+## Cost and Affordability
+
+The team's complete project expense ledger (`SWAMP_version 7.md` Table III, converted at **BDT 124 / USD** in November 2026) totals **BDT 28,755 (USD 232)**. This figure is intentionally conservative: it includes a replacement paddle-wheel rebuild (after a loose screw lost one wheel during a trial), multiple magnetometer purchases while settling on the QMC5883L, and logistics/printing/meals.
+
+### Project Ledger Summary (Complete Prototype Expenditure)
+
+| Ledger Category | Amount (BDT) | Amount (USD @ 124) | Included Scope |
+| :--- | :---: | :---: | :--- |
+| Electronics and sensors | `13,765` | `$111` | Microcontrollers, drivers, motors, battery, buck, GPS, magnetometers (multiple tested), pH, TDS, DS18B20, wiring |
+| Wheels, printed & laser-cut parts | `7,070` | `$57` | 3D-printed hubs/brackets/shroud, `3 mm` acrylic laser-cut discs/blades (including spare wheel rebuild) |
+| Hull foam, fiberglass & adhesives | `2,560` | `$21` | EPS foam blocks, epoxy resin, fiberglass cloth, plywood templates, water-based adhesive |
+| Frame, mesh bin & fasteners | `1,490` | `$12` | Aluminum window-frame crossbars, wire-mesh display frames (`< BDT 400`), cabinet drawer slide, zip ties, M3 hardware |
+| Transport, printing & meals | `2,895` | `$23` | Local market travel, poster/report printing, field-day meals |
+| Other small items | `975` | `$8` | Consumables & miscellaneous hardware |
+| **Total Prototype Ledger** | **`28,755`** | **`$232`** | **Verified sum of all 6 categories (`$232` rounded; excl. shore laptop & team labor)** |
+
+### Documented Component Unit Prices (Partial Itemized Subtotal)
+
+Where individual unit prices were recorded in project slides (`SWAMP Final Presentation.pptx` Slide 5) or `SWAMP_version 7.md`, they are listed below separately from unitemized/lump-sum ledger items. *(Note: Slide 5 was an earlier mid-semester electronics budget that listed `BMM350` at `1,450 BDT` and `DHT11` at `1,800 BDT` before switching to `QMC5883L` and `DS18B20`, and recorded `50 BDT` for `37MM 300RPM DC Motor` with a slide sum of `13,250 BDT` vs `12,480 BDT` line sum.)*
+
+| Component | Specification | Qty | Unit Price (BDT) | Line Total (BDT) | Status / Price Source |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Arduino Mega 2560 | Official / R3 | 1 | `3,500` | `3,500` | Purchased — `SWAMP Final Presentation.pptx` Slide 5 |
+| ESP32-S3-EYE Camera | Wi-Fi + OV2640 | 1 | `1,600` | `1,600` | Purchased — Slide 5 & `SWAMP_version 7.md` |
+| Analog pH Sensor Kit | Gravity-style BNC | 1 | `1,800` | `1,800` | Purchased — Slide 5 |
+| GY-NEO-6M GPS + SMA | u-blox NEO-6M + connector | 1 | `450` (+`390` SMA) | `840` | Purchased — Slide 5 |
+| TDS Sensor | RBD-1717 / Gravity V1.0 | 1 | `450` | `450` | Purchased — Slide 5 |
+| Buck Converters + Relay + Tester | XL4015 (`230`), 5V (`120`), relay (`90`), LiPo tester (`100`) | 1 ea | — | `540` | Purchased — Slide 5 |
+| Wire-Mesh Frames (Bin & Wings) | Ornament-display mesh | 2+ | `160` | `< 400` | Purchased — `SWAMP_version 7.md` §III-D |
+| **Subtotal (Itemized Documented Parts Only)** | — | — | — | **`~9,130`** | **Incomplete subtotal — excludes motors, BTS7960 x2, 3S LiPo, QMC5883L, DS18B20, LLC, hull/frame/printing receipts bundled in `28,755 BDT` ledger** |
+| Shore Laptop (Ground Station) | Runs browser UI + YOLOv8n | 1 | `0` (reused) | `0` | Existing equipment — excluded from `28,755 BDT` |
+| Student Labor & Workshop CNC/Cutter Access | Fabrication & assembly | — | `0` | `0` | University course resources — excluded |
+
+Compared against open-source USVs of similar small-boat scale, **iDroneboat** (water-quality monitoring only, no debris collection or vision) reports **USD 1,557** (`~6.7x` S.W.A.M.P.'s `USD 232` ledger total).
+
+---
+
+## Replication and First Run
+
+1. **Fabricate & Assemble Mechanics:** Cut hull templates from [Catamaran_Hull_Templates_Merged.pdf](hardware/cad/drawings/Catamaran_Hull_Templates_Merged.pdf), hot-wire Styrofoam and coat with fiberglass/epoxy; 3D print STLs from [hardware/cad/exports/stl/](hardware/cad/exports/stl/) in **mm**; laser-cut `3 mm` acrylic wheels from [laser_cut.pdf](hardware/cad/drawings/laser_cut.pdf); mount crossbars, enclosure, and drawer-slide mesh bin. *Check:* empty hull assembly floats level with `~57 mm` freeboard.
+2. **Wire Electronics:** Follow [wiring_diagram.png](hardware/electrical/wiring_diagram.png) and [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md). *Check:* verify `5.0 V` UBEC output and `3.3 V` LLC LV rail with a multimeter before connecting ESP32-S3-EYE and QMC5883L.
+3. **Flash Firmware (`arduino-cli` verified):**
+   - Mega: `arduino-cli compile --fqbn arduino:avr:mega src/arduino_mega/SWAMP_Master` (and `upload`). *Check:* Serial Monitor (`115200` baud) prints `Arduino Mega SWAMP Bot Ready!`.
+   - ESP32-S3: `arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,PartitionScheme=custom,FlashMode=qio" src/esp32_cam/ModifedWebServer` (and `upload`). *Check:* Serial prints `Wi-Fi Host Hotspot Active! SSID: S.W.A.M.P_BOT`.
+4. **Install Ground Station & Run Dry Bench Test (physical hardware required):**
+   - `pip install -r src/ai_brain/requirements.txt`
+   - Connect laptop to `S.W.A.M.P_BOT` (`swampbot`), open `http://192.168.4.1/`, verify **Start Stream**, **Manual Override** D-pad motor response, and **Live Sensor Fetch** telemetry rows.
+   - Start `python src/ai_brain/launcher.py` (`localhost:5050`) and test YOLOv8 detection via `best.pt`.
+
+Full step-by-step instructions and pre-deployment calibration steps are in [docs/BUILD_AND_OPERATION.md](docs/BUILD_AND_OPERATION.md).
+
+---
+
+## Repository Guide, Limitations, and Credits
+
+```text
+.
+├── README.md                          # Project overview, specs, results, cost, replication
+├── .gitignore / .gitattributes        # Excludes raw working archives/venvs; tracks curated deliverables
+├── assets/                            # Prototype photos, CAD renders, survey figures, diagnostic plots
+├── analysis/                          # data_plotter.py (GUI + headless CLI) & generate_results_figures.py
+├── data/                              # DATA_README.md + deduplicated raw field telemetry CSVs (data/raw/)
+├── docs/                              # BUILD_AND_OPERATION.md & PUBLISHING_CHECKLIST.md
+├── hardware/
+│   ├── cad/                           # CAD_INDEX.md, Pack-and-Go native assembly, STEP, STLs, PDF drawings
+│   └── electrical/                    # ELECTRICAL.md, verified wiring_diagram.png/.svg, generator script
+└── src/
+    ├── arduino_mega/SWAMP_Master/     # Arduino Mega 2560 navigation, motor, path planner & sensor firmware
+    ├── esp32_cam/ModifedWebServer/    # ESP32-S3-EYE Wi-Fi AP, MJPEG stream & HTTP-to-UART relay
+    ├── esp32_cam/frontend/            # Web dashboard HTML sources & gzip hex encoder/decoder
+    └── ai_brain/                      # YOLOv8n swamp_brain.py, launcher.py, best.pt, requirements.txt
+```
+
+### Current Limitations vs. Proposed Future Work
+
+- **Implemented & tested:** Twin-hull fiberglass-Styrofoam chassis, passive `31 L` capture bin, differential paddle wheels, ESP32-S3-EYE Wi-Fi/video hub, Arduino Mega boustrophedon planner, non-blocking `320 ms` smooth stop, shore-laptop YOLOv8n 5-zone steering with `3`-frame vote buffer and pause server, `1 Hz` CSV telemetry export.
+- **Known limitations:** Uncalibrated TDS/pH probes (`readpH()` firmware offset), uncalibrated QMC5883L compass (`47°` median discrepancy vs GPS COG), `2.5 m` NEO-6M GPS CEP vs `2.0 m` strips, shore-laptop Wi-Fi dependency, no onboard SD logging, and unmeasured multi-trial capture rate.
+- **Proposed future improvements (not yet built):** Counted capture-rate field trials, actual prototype weighing/draft check, pH/TDS/hard-iron calibration, onboard SD card logging, M8N/M10 or RTK GPS, turbidity sensor (`A2`), solar charging, PID heading loop, and onboard edge inference.
+
+### License
+
+This repository uses a split open-source license ([LICENSE](LICENSE)):
+
+- **Software & analysis scripts** (`src/`, `analysis/`, `hardware/electrical/generate_wiring_diagram.py`): [MIT](LICENSES/MIT.txt)
+- **Hardware CAD, drawings & electrical designs** (`hardware/`): [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt)
+- **Documentation, datasets & visual assets** (`README.md`, `docs/`, `data/`, `assets/`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
+
+> **Third-party dependency notice:** `src/ai_brain/` imports `ultralytics` (YOLOv8), which is licensed under **AGPL-3.0** unless paired with an Ultralytics enterprise license. Firmware libraries remain under their respective upstream open-source licenses.
+
+### Credits
+
+- **Team Fararam (Department of Mechanical Engineering, BUET — ME 366):** Amlan Deb Nath (`2210006`), Md. Arafat Farhan (`2210038`), Abdur Rakib (`2210040`), Md. Shariar Morshed Khan (`2210042`).
+- **Course Supervision:** Dr. Kazi Arafat Rahman, Md. Moyeenul Hossain Ratul, Rafiul Haq, Dilshad Jahan Ritu (Department of Mechanical Engineering, BUET).
+- **Third-Party Libraries & Models:** [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics), [TinyGPSPlus](https://github.com/mikalhart/TinyGPSPlus), [Adafruit_QMC5883P](https://github.com/adafruit/Adafruit_QMC5883P) / Adafruit BusIO, [OneWire](https://github.com/PaulStoffregen/OneWire), [DallasTemperature](https://github.com/milesburton/Arduino-Temperature-Control-Library), [esp32-camera](https://github.com/espressif/esp32-camera) / [arduino-esp32](https://github.com/espressif/arduino-esp32).

@@ -1,0 +1,29 @@
+S.W.A.M.P. — Surface Water Autonomous Mechanical Purifier
+Multi-License Summary
+
+Copyright (c) 2026 Team Fararam (Department of Mechanical Engineering, BUET)
+
+This repository uses three licenses matched to each artifact type:
+
+1. Software & Analysis Scripts (src/, analysis/, hardware/electrical/*.py):
+   Licensed under the MIT License.
+   Full text: LICENSES/MIT.txt
+
+2. Hardware CAD Models, Exports & Electrical Designs (hardware/):
+   Licensed under the CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0).
+   Full text: LICENSES/CERN-OHL-P-2.0.txt
+
+3. Documentation, Field Datasets & Visual Assets (README.md, docs/, data/, assets/):
+   Licensed under the Creative Commons Attribution 4.0 International Public License (CC-BY-4.0).
+   Full text: LICENSES/CC-BY-4.0.txt
+
+Third-Party Notices:
+- src/ai_brain/swamp_brain.py depends on Ultralytics YOLOv8 (`ultralytics`),
+  which is distributed under AGPL-3.0 (or an Ultralytics enterprise license).
+- Firmware under src/arduino_mega/ and src/esp32_cam/ links third-party
+  open-source libraries (TinyGPSPlus, Adafruit_QMC5883P, OneWire,
+  DallasTemperature, esp32-camera / arduino-esp32) under their respective
+  open-source licenses.
+- hardware/cad/native/Swamp_5.0_PackAndGo/ includes SolidWorks Toolbox
+  fastener geometry and 3D Interconnect component references from the original
+  mechanical assembly.

@@ -1,0 +1,22 @@
+# Normalize line endings across Windows/Linux contributors
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ino text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+
+# Binary CAD, model weights, and media (uncomment 'filter=lfs diff=lfs merge=lfs -text' if enabling Git LFS)
+*.SLDASM binary
+*.SLDPRT binary
+*.SLDDRW binary
+*.sldprt binary
+*.step binary
+*.STL binary
+*.stl binary
+*.pt binary
+*.pdf binary
+*.png binary
+*.jpg binary

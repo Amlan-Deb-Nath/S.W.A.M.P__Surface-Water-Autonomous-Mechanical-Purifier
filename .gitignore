@@ -1,0 +1,44 @@
+# === S.W.A.M.P. Curated Repository .gitignore ===
+# Preserves original uncurated course working folders/archives locally while
+# tracking only the clean, publication-ready repository deliverables.
+
+# Uncurated raw archives, working snapshots, and large videos (kept locally)
+/*.zip
+/*.mp4
+/CAD/
+/Documents/
+/Master_File/
+/Software/
+/A01_*
+/Gemini.docx
+/SWAMP_Bot_Project_Report2.docx
+
+# SolidWorks temporary lock files & backup files
+~$*
+~*.SLD*
+swxJRNL.swj
+
+# Python environments, caches, and local runtime artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.gravitas/
+
+# Arduino IDE build artifacts
+*.elf
+*.bin
+*.hex
+*.map
+build/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+.vscode/
+.idea/
