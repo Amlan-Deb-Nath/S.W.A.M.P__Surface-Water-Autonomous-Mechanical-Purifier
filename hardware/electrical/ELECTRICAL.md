@@ -10,9 +10,10 @@
 
 | Rail / Component | Source & Rating | Downstream Loads | Protection / Switching | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| **Main Battery** | 3S LiPo pack (`11.1 V` nominal, `~12.6 V` full; referred to as `12 V` in project reports; CAD models `2200 mAh 3S 20C`) | Main switch + blade fuse | Inline SPST toggle switch; `10–20 A` inline blade fuse | `SWAMP_Bot_Project_Report.md`, `Turnigy_2200mAh_3S_20C_Lipo_Pack.SLDPRT` |
-| **12 V Motor Rail** | Direct from fused 3S LiPo | `2x` BTS7960 motor driver `VCC` (`6–27 V` rated) driving `2x` 12 V 300 RPM DC gear motors | Inline blade fuse | `SWAMP_Bot_Project_Report.md` |
-| **5 V Regulated Rail** | `12 V -> 5 V` UBEC buck converter (`3 A` continuous rated) | Arduino Mega 2560, BTS7960 logic `VCC`, LLC HV side, pH sensor, TDS sensor, DS18B20 (+ `4.7 kOhm` pull-up), ESP32-S3-EYE `5 V` input (onboard `3.3 V` LDO) | Switching step-down regulation | `SWAMP_Bot_Project_Report.md`, `swamp_electronics_and_circuit_prompt.md` |
+| **Main Battery (Pond)** | `3S` `3300 mAh` LiPo pack (`11.1 V` nominal, `~12.6 V` full; referred to as `12 V` in project reports; CAD models `2200 mAh 3S 20C`) | Main switch + blade fuse | Inline SPST toggle switch; `10–20 A` inline blade fuse | Pond test setup; `Turnigy_2200mAh_3S_20C_Lipo_Pack.SLDPRT` (CAD) |
+| **12 V Motor Rail** | Direct from fused `3S` LiPo | `2x` BTS7960 motor driver `VCC` (`6–27 V` rated) driving `2x` 12 V 300 RPM DC gear motors | Inline blade fuse | `SWAMP_Bot_Project_Report.md` |
+| **5 V Regulated Rail (Main)** | `12 V -> 5 V` UBEC buck converter (`3 A` continuous rated) | Arduino Mega 2560, BTS7960 logic `VCC`, LLC HV side, pH sensor, TDS sensor, DS18B20 (+ `4.7 kOhm` pull-up) | Switching step-down regulation | Pond test setup; `SWAMP_Bot_Project_Report.md` |
+| **ESP32-S3-EYE Power (Pond)** | Separate `10,000 mAh` `20 W` USB power bank (`5 V` output; onboard `3.3 V` LDO) | ESP32-S3-EYE module (isolated from motor-rail brownouts; shares common GND with Mega/LLC for UART) | Power bank internal protection | Pond test setup; `Power Bank.SLDPRT` (July CAD assembly) |
 | **3.3 V Logic Rail** | Arduino Mega `3.3 V` pin / ESP32-S3 onboard LDO | GY-271 QMC5883L magnetometer, LLC LV side (`3.3 V`), GY-NEO-6M GPS (`3.3–5 V` tolerant) | BSS138 bidirectional LLC on `Serial1` | `swamp_electronics_and_circuit_prompt.md` |
 
 ---

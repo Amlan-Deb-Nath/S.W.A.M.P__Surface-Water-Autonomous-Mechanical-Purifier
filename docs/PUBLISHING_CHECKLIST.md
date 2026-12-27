@@ -13,13 +13,6 @@ All repository files are staged locally at the workspace root without modifying 
    - Total size of `hardware/cad/exports/Swamp_Assem_5.0.step` (`18.4 MB`), `src/ai_brain/best.pt` (`6.25 MB`), STLs (`~6.7 MB`), and Pack-and-Go native files (`~13 MB`) is well below GitHub's `100 MB` per-file hard limit, so standard Git works out of the box. Enable Git LFS if you anticipate frequent CAD/model revisions.
 3. **Wi-Fi Credentials in `ModifedWebServer.ino`:**
    - Currently uses default local hotspot credentials `SSID = "S.W.A.M.P_BOT"` and `password = "swampbot"`. Confirm you are happy publishing these as documented default prototype credentials.
-4. **Initializing & Pushing:**
-   - Install Git if not already in PATH, then run:
-     ```bash
-     git init -b main
-     git status   # Verify only curated files appear (raw zips/Software/Master_File ignored)
-     git add .
-     git commit -m "Initial publication-ready S.W.A.M.P. repository"
-     git remote add origin https://github.com/<your-username>/S.W.A.M.P__Surface-Water-Autonomous-Mechanical-Purifier.git
-     git push -u origin main
-     ```
+4. **Published Repository (Author Approved for Paper Citation):**
+   - Live remote: `https://github.com/Amlan-Deb-Nath/S.W.A.M.P__Surface-Water-Autonomous-Mechanical-Purifier.git`
+   - Author confirmed consent to include the GitHub repository link in the paper once final fixes are pushed.

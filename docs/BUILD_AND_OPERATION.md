@@ -39,13 +39,14 @@ This guide documents how to fabricate, assemble, wire, flash, calibrate, and per
 
 Follow [ELECTRICAL.md](../hardware/electrical/ELECTRICAL.md) and [wiring_diagram.png](../hardware/electrical/wiring_diagram.png):
 
-1. Wire the `3S` LiPo battery through the main SPST toggle switch and `10–20 A` inline blade fuse to:
+1. Wire the `3S` `3300 mAh` LiPo battery (CAD models a `2200 mAh` pack) through the main SPST toggle switch and `10–20 A` inline blade fuse to:
    - Both BTS7960 `VCC`/`GND` motor power terminals (`12 V` rail).
    - The `12 V -> 5 V` UBEC buck converter input.
-2. Connect the UBEC `5 V` output to the Arduino Mega `5 V`/barrel-jack rail, BTS7960 logic `VCC`, LLC HV side, pH board, TDS board, DS18B20 (+ `4.7 kOhm` pull-up), and ESP32-S3-EYE power input (all sharing a common ground bus).
-3. Wire the bidirectional `3.3 V <-> 5 V` LLC between Mega `Serial1` (`D18 TX1` / `D19 RX1`) and ESP32-S3 `GPIO 47 (RX1)` / `GPIO 21 (TX1)`.
-4. Wire GPS (`D16/D17`), QMC5883L (`D20/D21` at `3.3 V`), DS18B20 (`D8`), pH (`A0`), and TDS (`A1`) probes, routing the water probes cleanly to the bow behind/beside the capture channel.
-5. **Pre-power bench check (physical hardware required):** Measure continuity and verify `5.0 V` at UBEC output and `3.3 V` on LLC LV side *before* plugging in the ESP32-S3-EYE and QMC5883L.
+2. Connect the UBEC `5 V` output to the Arduino Mega `5 V`/barrel-jack rail, BTS7960 logic `VCC`, LLC HV side, pH board, TDS board, and DS18B20 (+ `4.7 kOhm` pull-up).
+3. Power the **ESP32-S3-EYE** separately from the **`10,000 mAh` `20 W` USB power bank**, tying its GND to the common ground bus so `Serial1` UART shares a reference with the Mega and LLC.
+4. Wire the bidirectional `3.3 V <-> 5 V` LLC between Mega `Serial1` (`D18 TX1` / `D19 RX1`) and ESP32-S3 `GPIO 47 (RX1)` / `GPIO 21 (TX1)`.
+5. Wire GPS (`D16/D17`), QMC5883L (`D20/D21` at `3.3 V`), DS18B20 (`D8`), pH (`A0`), and TDS (`A1`) probes, routing the water probes cleanly to the bow behind/beside the capture channel.
+6. **Pre-power bench check (physical hardware required):** Measure continuity and verify `5.0 V` at UBEC output and `3.3 V` on LLC LV side *before* plugging in the QMC5883L and connecting the powered ESP32-S3-EYE to the LLC.
 
 ---
 
