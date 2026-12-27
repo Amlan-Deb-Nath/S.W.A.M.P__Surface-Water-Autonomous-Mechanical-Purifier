@@ -1,6 +1,6 @@
 # Field & Bench Telemetry Datasets
 
-All CSV logs are recorded by the ESP32 web dashboard ([decoded.html](../src/esp32_cam/frontend/decoded.html)) polling `GET /sensordata` at `1 Hz` (`SENSOR_INTERVAL = 1000 ms` on the Arduino Mega).
+All CSV logs are recorded by the ESP32 web dashboard ([s_w_a_m_p_frontend_v4.html](../src/esp32_cam/frontend/s_w_a_m_p_frontend_v4.html)) polling `GET /sensordata` at `1 Hz` (`SENSOR_INTERVAL = 1000 ms` on the Arduino Mega).
 
 > **Timezone note:** The `Timestamp` column is browser UTC (`toISOString()`), while `Time` is browser local wall-clock time (`toLocaleTimeString('en-GB')`, Bangladesh Standard Time, `UTC+06:00`).
 
@@ -16,11 +16,11 @@ Duplicate partial/prefix exports generated when clicking the dashboard's **Expor
 | [sensor_data_2026-09-10_run2.csv](raw/sensor_data_2026-09-10_run2.csv) | 2026-09-10 | `10:13:04–10:16:41` (3.6 min) | 180 | 180 | 113–115 | 31.3–31.6 | 8.50–8.66 | Follow-up pond run, Jagannath Hall pond |
 | [SWAMP_Telemetry_2026-09-17_stationary.csv](raw/SWAMP_Telemetry_2026-09-17_stationary.csv) | 2026-09-17 | `10:05:23–10:06:15` (0.9 min) | 50 | 50 | 124–126 | 31.1 | 7.65–8.30 | Stationary sensor check, Jagannath Hall pond |
 | [SWAMP_Telemetry_2026-09-17_run.csv](raw/SWAMP_Telemetry_2026-09-17_run.csv) | 2026-09-17 | `12:18:52–12:22:39` (3.8 min) | 218 | 218 | 134–137 | 30.9–31.0 | 7.65–8.30 | **Final-configuration run** (default dataset for `analysis/data_plotter.py`) |
-| [sensor_data1234.csv](raw/sensor_data1234.csv) | 2026-08-27 | `14:42:37–14:51:57` | 281 | 281 | 138–146 | *(no Temp col)* | 6.53–6.83 | Earlier August float/telemetry test at Jagannath Hall pond |
-| [sensor_data_on_obs_recording.csv](raw/sensor_data_on_obs_recording.csv) | 2026-08-27 | `14:57:27–15:01:09` | 111 | 21 | 144–148 | *(no Temp col)* | 3.70 | Earlier August UI/OBS recording session (pH flat at `3.70`) |
-| [sensor_data (2).csv](<raw/sensor_data%20(2).csv>) | 2026-08-20 | `17:50:57–17:57:28` | 197 | 197 | 177–207 | *(no Temp col)* | 27.14–27.67 | Early bench/field test (`23.7250°N, 90.3921°E`, prior to pH offset adjustment) |
-| [sensor_data (3).csv](<raw/sensor_data%20(3).csv>) | 2026-08-20 | `18:32:43–18:42:56` | 308 | 308 | 202–217 | *(no Temp col)* | 26.86–27.36 | Early pond test (`23.7292°N, 90.3932°E`, prior to pH offset adjustment) |
-| [sensor_data.csv](raw/sensor_data.csv) | 2026-08-09 | `17:00:00–17:03:18` | 100 | 100 | 150–160 | *(no Temp col)* | 6.91–7.04 | Early sample/synthetic trajectory (`23.8103°N, 90.4125°E`, exact 2.000 s intervals) |
+| [sensor_data1234.csv](raw/sensor_data1234.csv) | 2026-08-27 | `14:42:37–14:51:57` | 281 | 281 | 140–149 | *(no Temp col)* | 6.40–7.09 | Earlier August float/telemetry test at Jagannath Hall pond |
+| [sensor_data_on_obs_recording.csv](raw/sensor_data_on_obs_recording.csv) | 2026-08-27 | `14:57:27–15:01:09` | 111 | 98 | 141–149 | *(no Temp col)* | 3.70 | Earlier August UI/OBS recording session (13 `INVALID` GPS rows; pH flat at `3.70`) |
+| [sensor_data (2).csv](<raw/sensor_data%20(2).csv>) | 2026-08-20 | `17:50:57–17:57:28` | 197 | 197 | 159–212 | *(no Temp col)* | 27.16–27.87 | Early bench/field test (`23.7250°N, 90.3921°E`, prior to pH offset adjustment) |
+| [sensor_data (3).csv](<raw/sensor_data%20(3).csv>) | 2026-08-20 | `18:32:43–18:42:56` | 308 | 308 | 204–229 | *(no Temp col)* | 26.83–27.17 | Early pond test (`23.7292°N, 90.3932°E`, prior to pH offset adjustment) |
+| [sensor_data.csv](raw/sensor_data.csv) | 2026-08-09 | `17:00:00–17:03:18` | 100 | 99 | -50–350 | *(no Temp col)* | 0.10–15.50 | Early sample/synthetic trajectory (`23.8103°N, 90.4125°E`, exact 2.000 s intervals; includes 1 out-of-range / `(0,0)` edge-case row) |
 
 **September field totals (first four rows above):** `1,405 + 180 + 50 + 218 = 1,853` records (`1,366 + 180 + 50 + 218 = 1,814` with valid GPS fixes).
 
@@ -55,9 +55,6 @@ python analysis/data_plotter.py --csv data/raw/SWAMP_Telemetry_2026-09-17_run.cs
 
 # Interactive Tkinter GUI plotter:
 python analysis/data_plotter.py
-
-# Multi-panel field survey figure (10 Sep + 17 Sep):
-python analysis/generate_results_figures.py
 ```
 
 `analysis/data_plotter.py` filters out invalid GPS coordinates (`INVALID` or `(0.0, 0.0)`), out-of-range pH (`<0` or `>14`), negative TDS, and temperature outside `[-10, 100] °C`. Time-series plots (`Time vs pH`, `Time vs TDS`, `Time vs Temperature`) additionally apply a `|z| < 2.0` Z-score outlier filter before computing the plotted mean and `±1` standard deviation band.

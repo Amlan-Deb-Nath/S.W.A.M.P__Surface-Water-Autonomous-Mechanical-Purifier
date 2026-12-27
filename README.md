@@ -22,9 +22,9 @@ In this project, **"purifier"** refers strictly to **mechanical removal of macro
 | **Overall envelope (`L x H x W`)** | `937.6 x 487.6 x 808.5 mm` | Verified STEP export (`Swamp_Assem_5.0.step`, collapsed) | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) |
 | **Hull dimensions (each)** | `650 x 147 x 130 mm` (profile); `490 mm` center spacing | CAD hull profile / layout | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) |
 | **Collection bin envelope** | `458 x 203 x 333 mm` (`~31 L`), floor `142 mm` below design WL | CAD `trash_box.SLDPRT` & hydrostatic layout | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md) |
-| **Design mass & draft** | `6.0 kg` est. mass; `73 mm` draft, `57 mm` freeboard (`41%` immersed) | CAD hydrostatic integration (prototype not yet weighed) | `SWAMP_version 7.md` §III-B |
-| **Max buoyancy & payload margin** | `14.6 kg` full immersion; `~4 kg` payload to `30 mm` freeboard | CAD hydrostatic integration (`7.0 mm/kg` sinkage) | `SWAMP_version 7.md` §III-B |
-| **Transverse stability (`GM_T`)** | `>= 1.12 m` (worst-case `KG = 0.39 m` at antenna tip) | CAD hydrostatic integration | `SWAMP_version 7.md` §III-B |
+| **Design mass & draft** | `6.0 kg` est. mass; `73 mm` draft, `57 mm` freeboard (`41%` immersed) | CAD hydrostatic integration (prototype not yet weighed) | SolidWorks hull-section integration |
+| **Max buoyancy & payload margin** | `14.6 kg` full immersion; `~4 kg` payload to `30 mm` freeboard | CAD hydrostatic integration (`7.0 mm/kg` sinkage) | SolidWorks hull-section integration |
+| **Transverse stability (`GM_T`)** | `>= 1.12 m` (worst-case `KG = 0.39 m` at antenna tip) | CAD hydrostatic integration | SolidWorks hull-section integration |
 | **Propulsion** | `2x` `12 V` `300 RPM` DC gear motors; `260 mm` dia. `10`-blade paddle wheels | Component rating & `Circle.SLDPRT` / `Impeller.SLDPRT` | [CAD_INDEX.md](hardware/cad/CAD_INDEX.md), [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md) |
 | **Power supply** | `3S` LiPo (`11.1 V` nom. / `12.6 V` full) + `12 V -> 5 V` `3 A` UBEC | Hardware spec (`2200 mAh` pack in CAD) & wiring doc | [ELECTRICAL.md](hardware/electrical/ELECTRICAL.md) |
 | **Controllers & radio** | Arduino Mega 2560 R3 + ESP32-S3-EYE (`Wi-Fi AP 192.168.4.1`) | Firmware verified (`115200` baud `Serial1` via LLC) | [SWAMP_Master.ino](src/arduino_mega/SWAMP_Master/SWAMP_Master.ino), [ModifedWebServer.ino](src/esp32_cam/ModifedWebServer/ModifedWebServer.ino) |
@@ -62,7 +62,7 @@ flowchart LR
 
 | ![Paddle wheel and hull detail on pond](assets/swamp_paddle_wheel_detail.jpg) | ![SolidWorks Swamp Assem 5.0 isometric view](assets/cad_assembly_iso.png) |
 | :---: | :---: |
-| *Outboard 260 mm laser-cut acrylic paddle wheel, printed hub, fiberglass hull skin, and bow water probes.* | *Collapsed SolidWorks 2025 assembly (`Swamp Assem 5.0 .SLDASM`, `937.6 x 487.6 x 808.5 mm`).* |
+| *Outboard 260 mm laser-cut acrylic paddle wheel, printed hub, fiberglass hull skin, and bow water probes.* | *SolidWorks 2025 assembly (`Swamp Assem 5.0 .SLDASM`, wings open; collapsed envelope `937.6 x 487.6 x 808.5 mm`).* |
 
 ![Exploded CAD view of Swamp Assem 5.0 with component key](assets/cad_exploded_keyed.png)
 *Exploded SolidWorks 2025 view (`Swamp Assem 5.0 .SLDASM`) mapping all 10 major structural and mechanical subassemblies; note that item 1 (`Guide Assem`) is modeled with MG995 servos in CAD whereas the tested prototype used fixed wire-mesh fences.*
@@ -90,7 +90,8 @@ flowchart LR
 
 ### Implemented Fault Behavior & Calibration Notes
 
-- **Stale/missing GPS (`Autonomous.ino`):** If `!gps.location.isValid() || gps.location.age() > 2000UL`, `runAutonomousStep()` calls `stopMotors()` and skips navigation until a fresh fix arrives.
+- **Wi-Fi loss in manual or vision mode (`SWAMP_Master.ino` / `Motorcontrol.ino` / `ModifedWebServer.ino`):** Neither the Arduino Mega nor the ESP32-S3 implements a Wi-Fi-disconnect or command-timeout watchdog. **If Wi-Fi drops during manual driving (`FORWARD`/`BACKWARD`/`LEFT`/`RIGHT`) or vision mode (`ai_fwd`/`ai_left`/`ai_right`, before `ai_stop` arrives), the boat keeps executing its last motor command indefinitely.** Use a tether or stay well within reliable `2.4 GHz` Wi-Fi range during testing.
+- **Stale/missing GPS (`Autonomous.ino`):** If `!gps.location.isValid() || gps.location.age() > 2000UL`, `runAutonomousStep()` calls `stopMotors()` and skips navigation until a fresh fix arrives (this guard applies only to GPS autonomous mode, not Wi-Fi loss in manual/vision mode).
 - **Magnetometer failure (`Autonomous.ino`):** `readCompassHeading()` averages `5` samples (`500 us` apart) via `sin`/`cos`; if all fail, it returns `lastValidHeading` instead of snapping to `0°`.
 - **Serial buffer protection (`SWAMP_Master.ino` / `ModifedWebServer.ino`):** Fixed-length `char` buffers (`100` / `150` chars) discard overflows cleanly to avoid AVR heap fragmentation.
 - **Sensor calibration caveats (`Sensor.ino`):** `readTDS()` uses a `20`-sample median filter (`40 ms` spacing) with temperature compensation (`1.0 + 0.02*(T - 25)`), but no conductivity standard calibration factor was applied. `readTemperature()` returns `32.0 °C` if DS18B20 reports `<= -100.0 °C`. **`readpH()` currently adds `rand_ph_2 * rand_ph` (`~14.5–15.2` pH units of debug offset + jitter) to `7 + (2.5 - volt)/0.18`**, and the 17 Sep hardware logs had the pH input pinned near `5 V`.
@@ -99,7 +100,7 @@ flowchart LR
 
 ## Performance and Testing
 
-Field trials were conducted on **Jagannath Hall pond** (University of Dhaka, `23.729°N, 90.393°E`) in August–September 2026 (see [DATA_README.md](data/DATA_README.md) and `SWAMP_version 7.md`). A `~1,660 m^2` rectangular survey boundary (`A–B–C–D`, `60` waypoints, `642 m` total path at `2.0 m` strip spacing) was configured on the control station.
+Field trials were conducted on **Jagannath Hall pond** (University of Dhaka, `23.729°N, 90.393°E`) in August–September 2026 (see [DATA_README.md](data/DATA_README.md)). The `~1,661 m²` survey boundary at the pond uses four GPS corners in `PathPlanner.ino`'s cyclic `A–B–C–D` order (`A` NE `23.729380, 90.393669`, `B` NW `23.729368, 90.393272`, `C` SW `23.728983, 90.393311`, `D` SE `23.728973, 90.393655`), which at `2.0 m` strip spacing (`STRIP_WIDTH_M = 2.0`) produces `22` strips, **`44` waypoints**, and a total path length of **`874 m` (about `880 m`)**. *(Note: corners `C` and `D` were inadvertently swapped in the earlier poster / `SWAMP Final Presentation.pptx` Slide 12 entry, which treated the diagonal `BC` as the progression edge and produced `60` waypoints over `642 m`.)*
 
 | Session | CSV Dataset | Duration (min) | Records | Valid GPS | TDS (ppm) | Temp (°C) | Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -110,7 +111,7 @@ Field trials were conducted on **Jagannath Hall pond** (University of Dhaka, `23
 | **Total (September)** | — | `35.3` | **`1,853`** | **`1,814`** | `102–137` | `30.4–31.6` | Earlier August logs also in [data/raw/](data/raw/) |
 
 ![Jagannath Hall pond GPS tracks and TDS spatial distribution](assets/results_field_survey.png)
-*Field survey results generated from [sensor_data_2026-09-10_run1.csv](data/raw/sensor_data_2026-09-10_run1.csv) and [SWAMP_Telemetry_2026-09-17_run.csv](data/raw/SWAMP_Telemetry_2026-09-17_run.csv) via [generate_results_figures.py](analysis/generate_results_figures.py). Columns plotted: `Latitude`, `Longitude` (decimal degrees), `Mag.Angle` (deg), and `TDS` (ppm), filtering `INVALID` / `(0,0)` GPS entries.*
+*Field survey results generated from [sensor_data_2026-09-10_run1.csv](data/raw/sensor_data_2026-09-10_run1.csv) and [SWAMP_Telemetry_2026-09-17_run.csv](data/raw/SWAMP_Telemetry_2026-09-17_run.csv). Columns plotted: `Latitude`, `Longitude` (decimal degrees), `Mag.Angle` (deg), and `TDS` (ppm), filtering `INVALID` / `(0,0)` GPS entries.*
 
 | ![Web UI and YOLOv8 live detection window](assets/ui_and_yolo_detection.png) | ![17 Sep TDS time series with Z-score filter](assets/plots/time_vs_tds.png) |
 | :---: | :---: |
@@ -118,7 +119,7 @@ Field trials were conducted on **Jagannath Hall pond** (University of Dhaka, `23
 
 ### Experimental Limitations & Caveats
 
-1. **Waste capture rate is not yet quantified:** On 8 September, a filmed run demonstrated end-to-end vision tracking, alignment, bow passage, and retention of a floating plastic bottle in the mesh bin (`SWAMP_version 7.md` §VI-C). However, counted multi-trial capture efficiency (`captured / released` across varied bearings and ranges) was not measured.
+1. **Waste capture rate is not yet quantified:** On 8 September, a filmed pond run demonstrated end-to-end vision tracking, alignment, bow passage, and retention of a floating plastic bottle in the mesh bin. However, counted multi-trial capture efficiency (`captured / released` across varied bearings and ranges) was not measured.
 2. **Optimistic offline vision metrics:** `best.pt` (`YOLOv8n`, `1` class `Trash`) was trained for `60` epochs at `640 px` (`batch=16`) on `~1,700` burst-captured pond frames, yielding validation `precision = 0.997`, `recall = 0.976`, `mAP@0.50 = 0.993`, `mAP@0.50:0.95 = 0.925`. Because burst frames have near-duplicate neighbors and live inference runs at `320 px` (`QVGA` JPEG), real-world field detection rate and FPS remain unmeasured.
 3. **GPS & compass precision limits:** In the 27-minute 10 Sep log (a mixed autonomous/manual session because autonomous-only transitions were not logged), `65%` of `1,366` valid fixes fell inside `A–B–C–D`, `45%` of consecutive coordinate pairs repeated unchanged, and `17` steps jumped `> 3 m` (max `12.6 m`). The `2.0 m` strip width is tighter than the NEO-6M's `2.5 m` CEP, and uncalibrated compass headings differed from GPS course-over-ground by a median of `47°`.
 4. **Water-quality calibration:** TDS varied smoothly (`~7 ppm` within any single run), but the `104 -> 135 ppm` week-over-week shift cannot be separated from uncalibrated probe drift. As noted above, `pH` logs are invalid due to hardware pinning and firmware offset.
@@ -127,7 +128,7 @@ Field trials were conducted on **Jagannath Hall pond** (University of Dhaka, `23
 
 ## Cost and Affordability
 
-The team's complete project expense ledger (`SWAMP_version 7.md` Table III, converted at **BDT 124 / USD** in November 2026) totals **BDT 28,755 (USD 232)**. This figure is intentionally conservative: it includes a replacement paddle-wheel rebuild (after a loose screw lost one wheel during a trial), multiple magnetometer purchases while settling on the QMC5883L, and logistics/printing/meals.
+The team's complete project expense ledger (converted at **BDT 124 / USD** in November 2026) totals **BDT 28,755 (USD 232)**. This figure is intentionally conservative: it includes a replacement paddle-wheel rebuild (after a loose screw lost one wheel during a trial), multiple magnetometer purchases while settling on the QMC5883L, and logistics/printing/meals.
 
 ### Project Ledger Summary (Complete Prototype Expenditure)
 
@@ -143,18 +144,18 @@ The team's complete project expense ledger (`SWAMP_version 7.md` Table III, conv
 
 ### Documented Component Unit Prices (Partial Itemized Subtotal)
 
-Where individual unit prices were recorded in project slides (`SWAMP Final Presentation.pptx` Slide 5) or `SWAMP_version 7.md`, they are listed below separately from unitemized/lump-sum ledger items. *(Note: Slide 5 was an earlier mid-semester electronics budget that listed `BMM350` at `1,450 BDT` and `DHT11` at `1,800 BDT` before switching to `QMC5883L` and `DS18B20`, and recorded `50 BDT` for `37MM 300RPM DC Motor` with a slide sum of `13,250 BDT` vs `12,480 BDT` line sum.)*
+Where individual unit prices were recorded in project slides (`S.W.A.M.P.pptx` Slide 5) or team expense notes, they are listed below separately from unitemized/lump-sum ledger items. *(Note: `S.W.A.M.P.pptx` Slide 5 was an earlier mid-semester electronics budget that listed `BMM350` at `1,450 BDT` and `DHT11` at `1,800 BDT` before switching to `QMC5883L` and `DS18B20`, and recorded `50 BDT` for `37MM 300RPM DC Motor` with a slide sum of `13,250 BDT` vs `12,480 BDT` line sum.)*
 
 | Component | Specification | Qty | Unit Price (BDT) | Line Total (BDT) | Status / Price Source |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| Arduino Mega 2560 | Official / R3 | 1 | `3,500` | `3,500` | Purchased — `SWAMP Final Presentation.pptx` Slide 5 |
-| ESP32-S3-EYE Camera | Wi-Fi + OV2640 | 1 | `1,600` | `1,600` | Purchased — Slide 5 & `SWAMP_version 7.md` |
-| Analog pH Sensor Kit | Gravity-style BNC | 1 | `1,800` | `1,800` | Purchased — Slide 5 |
-| GY-NEO-6M GPS + SMA | u-blox NEO-6M + connector | 1 | `450` (+`390` SMA) | `840` | Purchased — Slide 5 |
-| TDS Sensor | RBD-1717 / Gravity V1.0 | 1 | `450` | `450` | Purchased — Slide 5 |
-| Buck Converters + Relay + Tester | XL4015 (`230`), 5V (`120`), relay (`90`), LiPo tester (`100`) | 1 ea | — | `540` | Purchased — Slide 5 |
-| Wire-Mesh Frames (Bin & Wings) | Ornament-display mesh | 2+ | `160` | `< 400` | Purchased — `SWAMP_version 7.md` §III-D |
-| **Subtotal (Itemized Documented Parts Only)** | — | — | — | **`~9,130`** | **Incomplete subtotal — excludes motors, BTS7960 x2, 3S LiPo, QMC5883L, DS18B20, LLC, hull/frame/printing receipts bundled in `28,755 BDT` ledger** |
+| Arduino Mega 2560 | Official / R3 | 1 | `3,500` | `3,500` | Purchased — `S.W.A.M.P.pptx` Slide 5 |
+| ESP32-S3-EYE Camera | Wi-Fi + OV2640 | 1 | `1,600` | `1,600` | Purchased — `S.W.A.M.P.pptx` Slide 5 |
+| Analog pH Sensor Kit | Gravity-style BNC | 1 | `1,800` | `1,800` | Purchased — `S.W.A.M.P.pptx` Slide 5 |
+| GY-NEO-6M GPS + SMA | u-blox NEO-6M + connector | 1 | `450` (+`390` SMA) | `840` | Purchased — `S.W.A.M.P.pptx` Slide 5 |
+| TDS Sensor | RBD-1717 / Gravity V1.0 | 1 | `450` | `450` | Purchased — `S.W.A.M.P.pptx` Slide 5 |
+| Buck Converters + Relay + Tester | XL4015 (`230`), 5V (`120`), relay (`90`), LiPo tester (`100`) | 1 ea | — | `540` | Purchased — `S.W.A.M.P.pptx` Slide 5 |
+| Wire-Mesh Frames (Bin & Wings) | Ornament-display mesh | 2+ | `160` | `< 400` | Purchased — team expense notes |
+| **Subtotal (Itemized Documented Parts Only)** | — | — | — | **`~9,050–9,130`** | **Incomplete subtotal — excludes motors, BTS7960 x2, 3S LiPo, QMC5883L, DS18B20, LLC, hull/frame/printing receipts bundled in `28,755 BDT` ledger** |
 | Shore Laptop (Ground Station) | Runs browser UI + YOLOv8n | 1 | `0` (reused) | `0` | Existing equipment — excluded from `28,755 BDT` |
 | Student Labor & Workshop CNC/Cutter Access | Fabrication & assembly | — | `0` | `0` | University course resources — excluded |
 
@@ -185,7 +186,7 @@ Full step-by-step instructions and pre-deployment calibration steps are in [docs
 ├── README.md                          # Project overview, specs, results, cost, replication
 ├── .gitignore / .gitattributes        # Excludes raw working archives/venvs; tracks curated deliverables
 ├── assets/                            # Prototype photos, CAD renders, survey figures, diagnostic plots
-├── analysis/                          # data_plotter.py (GUI + headless CLI) & generate_results_figures.py
+├── analysis/                          # data_plotter.py (GUI + headless CLI)
 ├── data/                              # DATA_README.md + deduplicated raw field telemetry CSVs (data/raw/)
 ├── docs/                              # BUILD_AND_OPERATION.md & PUBLISHING_CHECKLIST.md
 ├── hardware/
@@ -201,7 +202,7 @@ Full step-by-step instructions and pre-deployment calibration steps are in [docs
 ### Current Limitations vs. Proposed Future Work
 
 - **Implemented & tested:** Twin-hull fiberglass-Styrofoam chassis, passive `31 L` capture bin, differential paddle wheels, ESP32-S3-EYE Wi-Fi/video hub, Arduino Mega boustrophedon planner, non-blocking `320 ms` smooth stop, shore-laptop YOLOv8n 5-zone steering with `3`-frame vote buffer and pause server, `1 Hz` CSV telemetry export.
-- **Known limitations:** Uncalibrated TDS/pH probes (`readpH()` firmware offset), uncalibrated QMC5883L compass (`47°` median discrepancy vs GPS COG), `2.5 m` NEO-6M GPS CEP vs `2.0 m` strips, shore-laptop Wi-Fi dependency, no onboard SD logging, and unmeasured multi-trial capture rate.
+- **Known limitations:** No Wi-Fi-disconnect/command-timeout watchdog (keeps last motor command if Wi-Fi drops in manual or vision mode), uncalibrated TDS/pH probes (`readpH()` firmware offset), uncalibrated QMC5883L compass (`47°` median discrepancy vs GPS COG), `2.5 m` NEO-6M GPS CEP vs `2.0 m` strips, shore-laptop Wi-Fi dependency, no onboard SD logging, and unmeasured multi-trial capture rate.
 - **Proposed future improvements (not yet built):** Counted capture-rate field trials, actual prototype weighing/draft check, pH/TDS/hard-iron calibration, onboard SD card logging, M8N/M10 or RTK GPS, turbidity sensor (`A2`), solar charging, PID heading loop, and onboard edge inference.
 
 ### License

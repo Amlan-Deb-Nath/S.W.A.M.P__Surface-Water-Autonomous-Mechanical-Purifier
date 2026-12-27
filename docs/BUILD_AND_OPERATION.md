@@ -112,3 +112,6 @@ python -c "from ultralytics import YOLO; m = YOLO('best.pt'); print(m.names)"
    - *Observable result:* `Swamp Bot Brain Feed` OpenCV window opens showing the 5 vertical zone lines (`17%`, `34%`, `66%`, `83%`) and green detection boxes around floating trash targets.
 4. **Shallow-Water Float & Trim Check:**
    - Place the boat in calm shallow water (`>= 0.25 m` depth so the `333 mm` deep bin clears the bottom) and confirm waterline sits near `73 mm` draft with positive freeboard and zero list.
+5. **GPS Corner Order & Wi-Fi Loss Safety Note:**
+   - Enter corners in `PathPlanner.ino`'s cyclic rectangular order (`A–B` top edge, `B–C` side/progression edge, `C–D` bottom edge, `D–A` return side). Swapping `C` and `D` causes the planner to step diagonally across the pond instead of sweeping parallel strips.
+   - **No Wi-Fi-disconnect watchdog is implemented:** if Wi-Fi drops during manual or vision mode, the boat keeps executing its last motor command until reconnected or powered off. Keep a recovery tether attached when operating near pond edges or beyond reliable Wi-Fi range.
