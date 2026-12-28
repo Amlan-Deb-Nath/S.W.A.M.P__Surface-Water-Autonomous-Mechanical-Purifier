@@ -11,6 +11,8 @@ This directory contains the portable native SolidWorks package, neutral CAD expo
 | **3D-Printed / Part STLs** | [exports/stl/](exports/stl/) | Swamp 5.0 parts, Binary STL, Intended import units: `mm` | **Passed** — All `11` binary STL files verified (`size_ok=True`, triangle counts and bounding boxes match SolidWorks `GetPartBox` to `<= 0.13 mm`). |
 | **Fabrication Drawings (PDF)** | [drawings/](drawings/) | Swamp 4.0 / 5.0 drawings | **Verified** — `laser_cut.pdf` (`52,049 B`) re-exported cleanly from `laser_cut.SLDDRW`; hull template & logo PDFs preserved from project CAD archives. |
 
+> **Hydrostatic Reference (`7.2 kg` measured prototype mass, CAD-predicted):** `82 mm` draft, `48 mm` freeboard (`49%` immersed), `14.6 kg` full-immersion buoyancy, `~2.8 kg` payload to `30 mm` freeboard (`2.78 kg` unrounded; `~2.7 kg` from rounded `48 mm` / `6.7 mm/kg`), `KB = 53 mm`, `I_T/V = 1.27 m`, `I_L/V = 0.56 m`, `GM_T >= 0.93 m` (`KG <= 0.39 m`), `~15°` independent-float one-hull lift heel (`99%` immersed). In-water draft still to be verified against the CAD prediction.
+
 > **CAD vs. Physical Prototype Differences:**
 > 1. **Bow Guide Wings:** `Swamp Assem 5.0 .SLDASM` models servo-actuated truss guide wings (`Guide Assem.SLDASM` with `MG995 Assembly.SLDASM`). On the tested pond prototype ([swamp_prototype_pond.jpg](../../assets/swamp_prototype_pond.jpg)), these were replaced by fixed wire-mesh guide fences tied to the bows.
 > 2. **Electronics Box & Radio:** The CAD assembly includes an `nrf24l01 _ 2.SLDASM` radio placeholder (with suppressed `RFID.STEP-1`), whereas the built prototype uses the ESP32-S3-EYE's onboard 2.4 GHz Wi-Fi Access Point (`192.168.4.1`) and a lower-profile plywood enclosure.

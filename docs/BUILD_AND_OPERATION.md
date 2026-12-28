@@ -24,8 +24,8 @@ This guide documents how to fabricate, assemble, wire, flash, calibrate, and per
    - Coat with epoxy, wrap in one layer of fiberglass cloth, and apply a second epoxy seal coat. *Observable check:* hull skin cures rigid and watertight; each empty hull floats level in a test tub.
 2. **Propulsion Paddle Wheels (`2x`):**
    - 3D print `2x` [new_wheel.STL](../hardware/cad/exports/stl/new_wheel.STL) hubs (import units: **mm**).
-   - Laser cut `4x` side rings (`260 mm` dia.) and `20x` blades (`103 x 76 mm`) from `3 mm` clear acrylic using [laser_cut.pdf](../hardware/cad/drawings/laser_cut.pdf).
-   - Assemble each wheel (`10` blades between `2` discs) onto the hub with M3 fasteners and apply threadlocker / locking nuts. *Observable check:* wheel spins concentrically on the `12 V` 300 RPM gear motor shaft without rubbing the hull side.
+   - Laser cut `4x` side rings (`260 mm` dia., `130 mm` radius) and `20x` blades (`103 mm` axial width × `76 mm` radial height) from `3 mm` clear acrylic using [laser_cut.pdf](../hardware/cad/drawings/laser_cut.pdf).
+   - Assemble each wheel (`10` blades between `2` discs) onto the hub with M3 fasteners and apply threadlocker / locking nuts. *Observable check:* wheel spins concentrically on the `12 V` 300 RPM gear motor shaft without rubbing the hull side; at the CAD-predicted `82 mm` waterline (`7.2 kg` measured mass), the axle sits `29 mm` above water (`~101 mm` outer blade tip and `~25 mm` inner blade edge submerged at bottom dead center).
 3. **Frame, Enclosure & Passive Collection Bin:**
    - 3D print `4x` [Bar_Corner.STL](../hardware/cad/exports/stl/Bar_Corner.STL) brackets, `2x` [Motor_Clamp.STL](../hardware/cad/exports/stl/Motor_Clamp.STL), and camera housing parts ([camera_box_esp.STL](../hardware/cad/exports/stl/camera_box_esp.STL), [cover_camera.STL](../hardware/cad/exports/stl/cover_camera.STL), [case_cam.STL](../hardware/cad/exports/stl/case_cam.STL)) in **mm**.
    - Cut `2x` aluminum crossbars (`614 mm` span) to space the hulls `490 mm` center-to-center.
@@ -115,4 +115,4 @@ python -c "from ultralytics import YOLO; m = YOLO('best.pt'); print(m.names)"
    - Place the boat in calm shallow water (`>= 0.25 m` depth so the `333 mm` deep bin clears the bottom) and confirm waterline sits near `82 mm` draft (`7.2 kg` measured mass) with `~48 mm` freeboard and zero list.
 5. **GPS Corner Order & Wi-Fi Loss Safety Note:**
    - Enter corners in `PathPlanner.ino`'s cyclic rectangular order (`A–B` top edge, `B–C` side/progression edge, `C–D` bottom edge, `D–A` return side). Swapping `C` and `D` causes the planner to step diagonally across the pond instead of sweeping parallel strips.
-   - **No Wi-Fi-disconnect watchdog is implemented:** if Wi-Fi drops during manual or vision mode, the boat keeps executing its last motor command until reconnected or powered off. Keep a recovery tether attached when operating near pond edges or beyond reliable Wi-Fi range.
+   - **No Wi-Fi-disconnect watchdog, independent emergency stop, or paddle-wheel guards were installed during the reported trials:** if Wi-Fi drops during manual or vision mode, the boat keeps executing its last motor command until reconnected or powered off. Keep a recovery tether attached during testing, and install wheel guards, a command-loss watchdog, and an independent e-stop before operation near people.
