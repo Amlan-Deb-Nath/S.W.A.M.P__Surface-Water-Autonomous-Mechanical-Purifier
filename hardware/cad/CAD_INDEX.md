@@ -17,6 +17,7 @@ This directory contains the portable native SolidWorks package, neutral CAD expo
 > 1. **Bow Guide Wings:** `Swamp Assem 5.0 .SLDASM` models servo-actuated truss guide wings (`Guide Assem.SLDASM` with `MG995 Assembly.SLDASM`). On the tested pond prototype ([swamp_prototype_pond.jpg](../../assets/swamp_prototype_pond.jpg)), these were replaced by fixed wire-mesh guide fences tied to the bows.
 > 2. **Electronics Box & Radio:** The CAD assembly includes an `nrf24l01 _ 2.SLDASM` radio placeholder (with suppressed `RFID.STEP-1`), whereas the built prototype uses the ESP32-S3-EYE's onboard 2.4 GHz Wi-Fi Access Point (`192.168.4.1`) and a lower-profile plywood enclosure.
 > 3. **Hull Construction:** `Catamaran Haul .SLDPRT` is modeled as a thin shell (`716.5 x 176.0 x 158.5 mm` bounding box; `650 x 147 x 130 mm` nominal waterline hull profile), whereas the built hulls are solid hot-wire-cut Styrofoam wrapped in fiberglass and epoxy using CNC-cut plywood templates.
+> 4. **Drawing vs. STEP Envelope:** The collapsed `Swamp_Assem_5.0.step` solid bounding box measures `937.6 x 487.6 x 808.5 mm` (`L x H x W`), whereas the paper's Fig. 2 orthographic drawing (open-wing CAD view) dimensions `907 x 491 x 807 mm` (`~30 mm` length difference due to guide-wing/view state). Both include the CAD-only servo wings replaced on the pond prototype by fixed wire-mesh fences.
 
 ---
 

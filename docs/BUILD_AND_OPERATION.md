@@ -39,7 +39,7 @@ This guide documents how to fabricate, assemble, wire, flash, calibrate, and per
 
 Follow [ELECTRICAL.md](../hardware/electrical/ELECTRICAL.md) and [wiring_diagram.png](../hardware/electrical/wiring_diagram.png):
 
-1. Wire the `3S` `3300 mAh` LiPo battery (CAD models a `2200 mAh` pack) through the main SPST toggle switch and `10–20 A` inline blade fuse to:
+1. Wire the `3S` `3300 mAh` LiPo battery (`11.1 V` nominal, `~36.6 Wh`; see [ELECTRICAL.md](../hardware/electrical/ELECTRICAL.md)) through the main SPST toggle switch and `10–20 A` inline blade fuse to:
    - Both BTS7960 `VCC`/`GND` motor power terminals (`12 V` rail).
    - The `12 V -> 5 V` UBEC buck converter input.
 2. Connect the UBEC `5 V` output to the Arduino Mega `5 V`/barrel-jack rail, BTS7960 logic `VCC`, LLC HV side, pH board, TDS board, and DS18B20 (+ `4.7 kOhm` pull-up).

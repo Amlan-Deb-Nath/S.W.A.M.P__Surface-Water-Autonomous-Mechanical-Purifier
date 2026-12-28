@@ -28,14 +28,14 @@ Duplicate partial/prefix exports generated when clicking the dashboard's **Expor
 
 Durations in the table above are **first-to-last CSV timestamp elapsed times**. Logging gaps account for the difference between elapsed time and record count at `1 Hz`:
 
-| File | Elapsed (s / min) | Median `dt` (s) | Mean `dt` (s) | Max gap (s) | Gaps `> 1.5 s` / `> 2.5 s` | TDS Mean ± SD (Range, ppm) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `sensor_data_2026-09-10_run1.csv` | `1,618.5 s` / `26.97 min` | `1.01` | `1.15` | `52.68` | `142` / `5` | `104.32 ± 1.20` (`7.00`) |
-| `sensor_data_2026-09-10_run2.csv` | `217.8 s` / `3.63 min` | `1.01` | `1.22` | `35.85` | `3` / `1` | `114.42 ± 0.66` (`2.00`) |
-| `SWAMP_Telemetry_2026-09-17_stationary.csv` | `51.5 s` / `0.86 min` | `1.02` | `1.05` | `2.49` | `1` / `0` | `125.04 ± 0.77` (`2.00`) |
-| `SWAMP_Telemetry_2026-09-17_run.csv` | `227.7 s` / `3.80 min` | `1.00` | `1.05` | `9.72` | `3` / `1` | `134.94 ± 0.68` (`3.00`) |
+| File | Elapsed (s / min) | Excess >1 Hz (s) | Median `dt` (s) | Mean `dt` (s) | Max gap (s) | Gaps `> 1.5 s` / `> 2.5 s` | TDS Mean ± SD (Range, ppm) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `sensor_data_2026-09-10_run1.csv` | `1,618.5 s` / `26.97 min` | `214.5 s` | `1.01` | `1.15` | `52.68` | `142` / `5` | `104.32 ± 1.20` (`7.00`) |
+| `sensor_data_2026-09-10_run2.csv` | `217.8 s` / `3.63 min` | `38.8 s` | `1.01` | `1.22` | `35.85` | `3` / `1` | `114.42 ± 0.66` (`2.00`) |
+| `SWAMP_Telemetry_2026-09-17_stationary.csv` | `51.5 s` / `0.86 min` | `2.5 s` | `1.02` | `1.05` | `2.49` | `1` / `0` | `125.04 ± 0.77` (`2.00`) |
+| `SWAMP_Telemetry_2026-09-17_run.csv` | `227.7 s` / `3.80 min` | `10.7 s` | `1.00` | `1.05` | `9.72` | `3` / `1` | `134.94 ± 0.68` (`3.00`) |
 
-> *Capture notes:* An `8 Sep` filmed run captured one bottle, `10 Sep run 2` collected `2` items (unsatisfactory), `17 Sep` first moving run collected `2` items, and a follow-up unlogged post-calibration run collected `3` items smoothly. Four bottles were also reported in vision-guided autonomous mode; overlap among these counts, item/mode breakdowns, and manual totals were not separately logged, and capture rate was not measured.
+> *Capture notes:* An `8 Sep` filmed run captured one bottle, `10 Sep run 2` collected `2` items (unsatisfactory), `17 Sep` first moving run collected `2` items, and a follow-up unlogged post-calibration run collected `3` items smoothly. Field notes separately describe four bottle captures as vision-guided autonomous events; event-level records do not establish whether these overlap with the other run tallies or the `8 Sep` filmed event, and manual totals and capture rate were not logged. No unique capture total is claimed.
 
 ---
 
