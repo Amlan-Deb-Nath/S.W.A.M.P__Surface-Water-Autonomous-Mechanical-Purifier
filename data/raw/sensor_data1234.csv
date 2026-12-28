@@ -1,4 +1,4 @@
-Timestamp,Time,Latitude,Longitude,Mag. Direction,Mag. Angle,Elevation,pH,TDS
+Timestamp,Time,Latitude,Longitude,Mag. Direction,Mag. Angle,Elevation,pH (INVALID),TDS
 2026-08-27T08:42:37.784Z,14:42:37,23.729240,90.393600,NW,306,1.6,6.71,141
 2026-08-27T08:42:39.746Z,14:42:39,23.729237,90.393593,SW,228,1.7,6.72,141
 2026-08-27T08:42:41.769Z,14:42:41,23.729233,90.393593,SW,227,1.6,6.74,141

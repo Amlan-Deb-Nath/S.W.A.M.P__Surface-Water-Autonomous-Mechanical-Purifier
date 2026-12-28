@@ -77,15 +77,15 @@ float readpH(float temperature) {
   int rawValue = analogRead(PH_PIN);
 
   // Convert to voltage (5V reference)
-  float volt = rawValue * (5.00 / 1023);
+  float volt = rawValue * (5.00 / 1023.0);
 
-  // Calculate pH value
-  float ph_act = 7 + ((2.5 - volt) / 0.18);
-
-  float rand_ph = random(95, 99) / 100.0;
-  float rand_ph_2 = random(153, 156) / 10.0;
-  // + (14.5 * rand_ph)
-  return ph_act + rand_ph_2*rand_ph;
+  // Standard uncalibrated linear conversion (DFRobot Gravity formula).
+  // Calibrate with pH 4.0 / 7.0 buffer solutions before quantitative use.
+  // Archived Aug/Sep 2026 CSV logs were recorded before a temporary debug
+  // offset was removed (and with the 17 Sep input pinned near 5 V), so their
+  // pH columns are marked "pH (INVALID)".
+  float ph_act = 7.0 + ((2.5 - volt) / 0.18);
+  return ph_act;
 }
 
 float readTDS(float temperature) {

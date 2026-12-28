@@ -31,7 +31,7 @@ This guide documents how to fabricate, assemble, wire, flash, calibrate, and per
    - Cut `2x` aluminum crossbars (`614 mm` span) to space the hulls `490 mm` center-to-center.
    - Build the central plywood electronics box (`~320 x 300 x 168 mm`) and mount it atop the crossbars.
    - Assemble the `458 x 203 x 333 mm` (`~31 L`) mesh capture bin from coated wire-mesh frames using heavy zip ties, suspend it on cabinet drawer slides (`Fix Part`) in the `343 mm` channel between the hulls, and zip-tie two angled wire-mesh guide fences onto the bows.
-   - *Observable check:* bin floor sits `~142 mm` below the `73 mm` design waterline when floated; drawer slider pulls smoothly for emptying.
+   - *Observable check:* bin floor sits `~150 mm` below the `82 mm` waterline (`7.2 kg` measured mass) when floated; drawer slider pulls smoothly for emptying.
 
 ---
 
@@ -105,14 +105,14 @@ python -c "from ultralytics import YOLO; m = YOLO('best.pt'); print(m.names)"
    - *Observable result:* Both paddle wheels spin forward on `FWD`, counter-rotate on `LEFT`/`RIGHT`, and ramp down smoothly over `320 ms` on `STOP`.
    - Toggle **Live Sensor Fetch** ON. *Observable result:* Telemetry rows append every `1 s` with valid DS18B20 temperature and TDS readings (GPS populates once outdoors with sky view).
 2. **Required Pre-Deployment Calibration (recommended before quantitative water surveys):**
-   - Calibrate the pH probe with `pH 4.0` / `7.0` buffer solutions and remove the temporary `rand_ph_2 * rand_ph` offset in `Sensor.ino` `readpH()`.
+   - Calibrate the pH probe with `pH 4.0` / `7.0` buffer solutions (the temporary debug offset previously in `Sensor.ino` `readpH()` has now been removed; verify the hardware input is not pinned near `5 V`).
    - Calibrate the TDS probe against a known conductivity standard.
    - Measure `FULL_ROTATION_S` in water at `TURN_SPEED = 20` PWM and update `src/ai_brain/swamp_brain.py` accordingly.
 3. **AI Vision + Launcher Check:**
    - Start `python src/ai_brain/launcher.py` (listening on `http://localhost:5050`), then click **Initialize** in the **Intelligence** tab of the web UI (or run `python src/ai_brain/swamp_brain.py` directly).
    - *Observable result:* `Swamp Bot Brain Feed` OpenCV window opens showing the 5 vertical zone lines (`17%`, `34%`, `66%`, `83%`) and green detection boxes around floating trash targets.
 4. **Shallow-Water Float & Trim Check:**
-   - Place the boat in calm shallow water (`>= 0.25 m` depth so the `333 mm` deep bin clears the bottom) and confirm waterline sits near `73 mm` draft with positive freeboard and zero list.
+   - Place the boat in calm shallow water (`>= 0.25 m` depth so the `333 mm` deep bin clears the bottom) and confirm waterline sits near `82 mm` draft (`7.2 kg` measured mass) with `~48 mm` freeboard and zero list.
 5. **GPS Corner Order & Wi-Fi Loss Safety Note:**
    - Enter corners in `PathPlanner.ino`'s cyclic rectangular order (`A–B` top edge, `B–C` side/progression edge, `C–D` bottom edge, `D–A` return side). Swapping `C` and `D` causes the planner to step diagonally across the pond instead of sweeping parallel strips.
    - **No Wi-Fi-disconnect watchdog is implemented:** if Wi-Fi drops during manual or vision mode, the boat keeps executing its last motor command until reconnected or powered off. Keep a recovery tether attached when operating near pond edges or beyond reliable Wi-Fi range.

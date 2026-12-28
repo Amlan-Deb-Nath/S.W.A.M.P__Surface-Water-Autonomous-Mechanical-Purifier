@@ -10,12 +10,12 @@ All CSV logs are recorded by the ESP32 web dashboard ([s_w_a_m_p_frontend_v4.htm
 
 Duplicate partial/prefix exports generated when clicking the dashboard's **Export** button mid-run (e.g., `sensor_data2.csv`, `sensor_data3.csv`, `sensor_data4a.csv`, and the 199-row prefix of the 17 Sep run) were excluded from `data/raw/` while keeping originals intact in the uncurated working folders.
 
-| File | Date (Local) | Time Span (Local) | Records | Valid GPS Fixes | TDS Range (ppm) | Temp Range (°C) | pH Range (see note) | Field Context |
+| File | Date (Local) | Time Span (Local) | Records | Valid GPS Fixes | TDS Range (ppm) | Temp Range (°C) | `pH (INVALID)` Range | Field Context |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | [sensor_data_2026-09-10_run1.csv](raw/sensor_data_2026-09-10_run1.csv) | 2026-09-10 | `08:44:45–09:11:44` (27.0 min) | 1,405 | 1,366 | 102–109 | 30.4–31.2 | 8.07–8.44 | **Mixed manual + autonomous run** (mode transitions not logged), Jagannath Hall pond (`23.7292°N, 90.3936°E`) |
 | [sensor_data_2026-09-10_run2.csv](raw/sensor_data_2026-09-10_run2.csv) | 2026-09-10 | `10:13:04–10:16:41` (3.6 min) | 180 | 180 | 113–115 | 31.3–31.6 | 8.50–8.66 | Mixed manual + autonomous follow-up run, Jagannath Hall pond |
 | [SWAMP_Telemetry_2026-09-17_stationary.csv](raw/SWAMP_Telemetry_2026-09-17_stationary.csv) | 2026-09-17 | `10:05:23–10:06:15` (0.9 min) | 50 | 50 | 124–126 | 31.1 | 7.65–8.30 | Stationary sensor check, Jagannath Hall pond |
-| [SWAMP_Telemetry_2026-09-17_run.csv](raw/SWAMP_Telemetry_2026-09-17_run.csv) | 2026-09-17 | `12:18:52–12:22:39` (3.8 min) | 218 | 218 | 134–137 | 30.9–31.0 | 7.65–8.30 | **Fully autonomous run** (default dataset for `analysis/data_plotter.py`) |
+| [SWAMP_Telemetry_2026-09-17_run.csv](raw/SWAMP_Telemetry_2026-09-17_run.csv) | 2026-09-17 | `12:18:52–12:22:39` (3.8 min) | 218 | 218 | 134–137 | 30.9–31.0 | 7.65–8.30 | **Fully autonomous moving run** (default dataset for `analysis/data_plotter.py`) |
 | [sensor_data1234.csv](raw/sensor_data1234.csv) | 2026-08-27 | `14:42:37–14:51:57` | 281 | 281 | 140–149 | *(no Temp col)* | 6.40–7.09 | Earlier August float/telemetry test at Jagannath Hall pond |
 | [sensor_data_on_obs_recording.csv](raw/sensor_data_on_obs_recording.csv) | 2026-08-27 | `14:57:27–15:01:09` | 111 | 98 | 141–149 | *(no Temp col)* | 3.70 | Earlier August UI/OBS recording session (13 `INVALID` GPS rows; pH flat at `3.70`) |
 | [sensor_data (2).csv](<raw/sensor_data%20(2).csv>) | 2026-08-20 | `17:50:57–17:57:28` | 197 | 197 | 159–212 | *(no Temp col)* | 27.16–27.87 | Early bench/field test (`23.7250°N, 90.3921°E`, prior to pH offset adjustment) |
@@ -39,7 +39,7 @@ September CSVs (`SWAMP_Telemetry_2026-09-17_*.csv` and `sensor_data_2026-09-10_*
 | 4 | `Mag.Dir` / `Mag. Direction` | Cardinal (`N..NW`) | QMC5883L | Derived from `Mag.Angle` |
 | 5 | `Mag.Angle` / `Mag. Angle` | Degrees (`0–359`) | QMC5883L | No hard-iron calibration |
 | 6 | `Elev` / `Elevation` | Meters (`m`) | u-blox NEO-6M | `"INVALID"` when no fix |
-| 7 | `pH` | pH (`0–14` nominal) | Analog pH probe (`A0`) | **Uncalibrated / firmware offset + jitter active**; treat as non-diagnostic |
+| 7 | `pH (INVALID)` | pH (`0–14` nominal) | Analog pH probe (`A0`) | **INVALID** — raw values preserved for provenance, header renamed from `pH` to `pH (INVALID)`; recorded before the temporary debug offset was removed from `Sensor.ino` (and with the 17 Sep input pinned near `5 V`) |
 | 8 | `TDS` | `ppm` | RBD-1717 / Gravity TDS (`A1`) | Temp-compensated cubic polynomial; uncalibrated against standard solution |
 | 9 | `Temp` / `Temp (C)` | `°C` | DS18B20 (`D8`) | Falls back to `32.0 °C` if disconnected |
 
@@ -59,4 +59,4 @@ python analysis/data_plotter.py
 
 `analysis/data_plotter.py` filters out invalid GPS coordinates (`INVALID` or `(0.0, 0.0)`), out-of-range pH (`<0` or `>14`), negative TDS, and temperature outside `[-10, 100] °C`. Time-series plots (`Time vs pH`, `Time vs TDS`, `Time vs Temperature`) additionally apply a `|z| < 2.0` Z-score outlier filter before computing the plotted mean and `±1` standard deviation band.
 
-> **Note on `assets/plots/`:** The two pH plots (`gps_vs_ph.png` and `time_vs_ph.png`) were removed from `assets/plots/` because the September pH values are **not valid measurements** (`readpH()` adds a debug offset + random jitter, and the 17 Sep input sat near `5 V`).
+> **Note on `assets/plots/`:** The two pH plots (`gps_vs_ph.png` and `time_vs_ph.png`) were removed from `assets/plots/` because the September pH values are **not valid measurements** (recorded before the temporary debug offset + random jitter was removed from `Sensor.ino`, and with the 17 Sep input pinned near `5 V`). All CSV headers in `data/raw/` have been renamed from `pH` to `pH (INVALID)` while preserving the raw logged values.
