@@ -14,6 +14,6 @@ This repository is published at `https://github.com/Amlan-Deb-Nath/S.W.A.M.P__Su
 3. **Wi-Fi Credentials in `ModifedWebServer.ino`:**
    - Uses default local hotspot credentials `SSID = "S.W.A.M.P_BOT"` and `password = "swampbot"` (documented prototype defaults, no cloud secrets).
 4. **Remaining Reproducibility Items (Optional Follow-Up):**
-   - Archive the `/content/Trash-2` YOLO dataset (`1,855` labeled frames, `4` faulty skipped → `1,851` usable), exact train/val/test split manifest, and held-out test-set scores (not stored in this repository; checkpoint metadata is documented in [README.md](../README.md)).
+   - Archive the `/content/Trash-2` YOLO dataset (`1,855` burst frames captured, `1,642` labeled in Roboflow, split `1,149 / 329 / 164` train/val/test; `4` faulty labels skipped), split manifest, and held-out test-set scores (not stored in this repository; checkpoint metadata is documented in [README.md](../README.md)).
    - Publish a complete itemized bill of materials (including items currently bundled in the `BDT 28,755` category ledger), a weighing/draft photo confirming the `7.2 kg` mass and in-water draft, and planned waypoints in future field logs.
    - Install wheel guards, a Wi-Fi/command-loss watchdog, and an independent emergency stop before further public trials.
